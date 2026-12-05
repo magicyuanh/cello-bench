@@ -1,0 +1,5 @@
+# GPU transcription environment (SheetSage2, separate venv from requirements.txt).
+# Install with CUDA-enabled torch matching your driver, e.g.:
+#   pip install torch==2.8.0+cu126 --index-url https://download.pytorch.org/whl/cu126
+torch==2.8.0
+transformers==4.45.2

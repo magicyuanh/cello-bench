@@ -35,7 +35,19 @@
 - `tasks/` 每任务一目录：audio.wav / melody_instrumental.lab / result.json / task.json
 - 外部资产只读引用，不迁移 SheetSage2 目录
 
-> 注：`tools/`（abcm2ps 8.14.18 / abc2xml v269 / MuseScore 4.7.7 便携版 / cloudflared）与 `tasks/`（演奏者录音）不随本仓库分发，按上方版本号自行获取；隐蔽前缀真值放本地 `secret.txt`。
+> 注：`tools/`（abcm2ps 8.14.18 / abc2xml v269 / MuseScore 4.7.7 便携版 / cloudflared）与 `tasks/`（演奏者录音）不随本仓库分发，按上方版本号自行获取；隐蔽前缀真值放本地 `secret.txt`（模板见 `secret.txt.example`）。
+
+## 安装
+
+```bash
+# 验证链环境（Python 3.12）
+pip install -r requirements.txt
+
+# GPU 转录环境（独立 venv，见 pipeline/sheetsage_run.py 的调用路径）
+pip install -r requirements-gpu.txt
+```
+
+隐蔽前缀：复制 `secret.txt.example` 为 `secret.txt`，填入你自己的随机串。
 
 ## 回归真值
 
