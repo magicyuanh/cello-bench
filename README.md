@@ -1,6 +1,6 @@
 # 大提琴转写工作台 (cello_bench)
 
-大提琴曲转写流水线的本地 Web 工作台。方法论权威文档：`D:\00 Happy Developer\大提琴曲转写流水线_2026-10-31.md`。
+大提琴曲转写流水线的本地 Web 工作台。方法论权威文档：[docs_methodology.md](docs_methodology.md)。
 
 ## 启动
 
