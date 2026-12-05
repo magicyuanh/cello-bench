@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大提琴转写工作台 · 动画流程图</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1e293b; --muted:#64748b;
+    --line:#cbd5e1; --chip:#eef2f6;
+    --s1:#3b82f6; --s2:#16a34a; --s3:#d97706; --s4:#7c3aed; --s5:#dc2626;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f172a; --card:#1e293b; --ink:#e2e8f0; --muted:#94a3b8;
+            --line:#334155; --chip:#243044; }
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; padding:26px 16px 56px; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .wrap{ max-width:920px; margin:0 auto; }
+  header{ text-align:center; margin-bottom:14px; }
+  h1{ font-size:22px; margin:0 0 6px; letter-spacing:.5px; }
+  .sub{ font-size:12.5px; color:var(--muted); margin:0 0 14px; }
+
+  .ctl{ display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  button{
+    font:inherit; font-size:12.5px; color:var(--ink); background:var(--card);
+    border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer;
+  }
+  button:hover{ background:var(--chip); }
+  .clock{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; min-width:96px; }
+
+  .bar{ height:4px; background:var(--chip); border-radius:4px; overflow:hidden; margin:0 0 12px; }
+  .bar i{ display:block; height:100%; width:0; background:var(--s1); border-radius:4px; }
+
+  .chips{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+  .chip{
+    font-size:12px; padding:4px 12px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--line); color:var(--muted); background:var(--card);
+  }
+  .chip.on{ color:#fff; border-color:transparent; }
+  .chip[data-k="in"].on{ background:var(--s4); }
+  .chip[data-k="tr"].on{ background:var(--s1); }
+  .chip[data-k="vf"].on{ background:var(--s3); }
+  .chip[data-k="sc"].on{ background:var(--s5); }
+  .chip[data-k="out"].on{ background:var(--s2); }
+  .chip[data-k="fin"].on{ background:var(--muted); }
+
+  .phase{
+    border:1px solid var(--line); border-radius:10px; background:var(--card);
+    padding:10px 16px; font-size:13px; line-height:1.6; text-align:center; margin-bottom:6px;
+    min-height:42px;
+  }
+  .phase b{ font-weight:600; }
+
+  svg{ display:block; width:100%; height:auto; }
+  .lane{ font-size:12px; fill:var(--muted); }
+  .node rect{ fill:var(--card); stroke:var(--line); stroke-width:1; }
+  .node .t1{ font-size:14px; font-weight:500; fill:var(--ink); }
+  .node .t2{ font-size:12px; fill:var(--muted); }
+  .c-purple rect{ stroke:var(--s4); }
+  .c-blue rect{ stroke:var(--s1); }
+  .c-amber rect{ stroke:var(--s3); }
+  .c-red rect{ stroke:var(--s5); }
+  .c-green rect{ stroke:var(--s2); }
+  .c-gray rect{ stroke:var(--muted); stroke-dasharray:5 4; }
+  .arr{ stroke:var(--line); stroke-width:1.5; fill:none; marker-end:url(#arrowhead); }
+  .br{ stroke:var(--line); stroke-width:1; fill:none; stroke-dasharray:4 3; }
+  .ah{ stroke:var(--line); }
+  .dot{ fill:var(--s1); stroke:var(--card); stroke-width:1.5; }
+
+  footer{
+    margin-top:18px; font-size:12px; color:var(--muted); line-height:1.8; text-align:center;
+  }
+  @media print{
+    body{ background:#fff; padding:0; }
+    .ctl,.bar,.chips,.phase,footer{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>大提琴转写工作台 · 全链动画流程</h1>
+    <p class="sub">cello_bench · FastAPI :8899 · 录音进 → 字母谱 / 五线谱（SVG·PDF）出</p>
+
+    <div class="ctl">
+      <button id="btnToggle">暂停</button>
+      <button id="btnReplay">重播</button>
+      <span class="clock" id="clock">0.0 / 22.0 s</span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="chips" id="chips">
+      <span class="chip" data-k="in"  data-t="0.1">输入层</span>
+      <span class="chip" data-k="tr"  data-t="2.9">转录层</span>
+      <span class="chip" data-k="vf"  data-t="4.0">验证层</span>
+      <span class="chip" data-k="sc"  data-t="6.3">排谱层</span>
+      <span class="chip" data-k="out" data-t="12.3">输出层</span>
+      <span class="chip" data-k="fin" data-t="14.2">全链完成</span>
+    </div>
+    <div class="phase" id="phase">加载中…</div>
+  </header>
+
+<svg id="flow" viewBox="0 0 680 1292" role="img" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>大提琴转写工作台全链流程（动画）</title>
+  <desc>五层纵向流程：输入层分叉标准化与现成 lab，转录层 SheetSage2 出 lab 与字母谱，验证层四路并行汇成逐音判定并回流人工拆分，排谱层五步流水线落成 score.abc，输出层三件套交付工作台。</desc>
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M2 1L8 5L2 9" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <path id="mainpath" d="M340,118 L340,146 L186.5,146 L186.5,232 L340,232 L340,288 L340,370 L340,480 L416.5,480 L416.5,568 L340,568 L340,594 L340,676 L340,760 L92,760 L92,816 L588,816 L588,850 L340,850 L340,870 L340,980 L340,1068 L340,1094 L340,1150"/>
+  </defs>
+
+  <rect data-t="0.0" x="40" y="40" width="3" height="12" fill="var(--s4)"/>
+  <text data-t="0.0" class="lane" x="50" y="50">输入层</text>
+  <g class="node c-purple" data-t="0.2">
+    <rect x="40" y="62" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="83" text-anchor="middle" dominant-baseline="central">创建任务 · 上传录音 + 参数</text>
+    <text class="t2" x="340" y="103" text-anchor="middle" dominant-baseline="central">wav / 手机录音 · BPM 82 · 调号 Gm · 八度修正 · 可选现成 lab</text>
+  </g>
+  <line data-t="0.5" class="arr" x1="340" y1="120" x2="340" y2="144"/>
+  <g data-t="0.6">
+    <line class="br" x1="186.5" y1="146" x2="493.5" y2="146"/>
+    <line class="br" x1="186.5" y1="146" x2="186.5" y2="160"/>
+    <line class="br" x1="493.5" y1="146" x2="493.5" y2="160"/>
+  </g>
+  <g class="node c-purple" data-t="1.3">
+    <rect x="40" y="162" width="293" height="56" rx="10"/>
+    <text class="t1" x="186.5" y="183" text-anchor="middle" dominant-baseline="central">音频标准化</text>
+    <text class="t2" x="186.5" y="203" text-anchor="middle" dominant-baseline="central">统一转 audio.wav，后台线程跑</text>
+  </g>
+  <g class="node c-purple" data-t="1.5">
+    <rect x="347" y="162" width="293" height="56" rx="10"/>
+    <text class="t1" x="493.5" y="183" text-anchor="middle" dominant-baseline="central">现成 lab 直供</text>
+    <text class="t2" x="493.5" y="203" text-anchor="middle" dominant-baseline="central">已核对的清单 → 跳过转录</text>
+  </g>
+  <g data-t="2.4">
+    <line class="br" x1="186.5" y1="218" x2="186.5" y2="232"/>
+    <line class="br" x1="493.5" y1="218" x2="493.5" y2="232"/>
+    <line class="br" x1="186.5" y1="232" x2="493.5" y2="232"/>
+  </g>
+  <line data-t="2.7" class="arr" x1="340" y1="234" x2="340" y2="258"/>
+
+  <rect data-t="2.9" x="40" y="266" width="3" height="12" fill="var(--s1)"/>
+  <text data-t="2.9" class="lane" x="50" y="276">转录层 · SheetSage2</text>
+  <g class="node c-blue" data-t="3.0">
+    <rect x="40" y="288" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="309" text-anchor="middle" dominant-baseline="central">神经转录：录音 → lab</text>
+    <text class="t2" x="340" y="329" text-anchor="middle" dominant-baseline="central">MERT 底座冻结 2.4GB + LoRA 与解码器 219MB · 25 帧/秒 · 自回归生成起音｜音高｜止音</text>
+  </g>
+  <line data-t="3.3" class="arr" x1="340" y1="346" x2="340" y2="368"/>
+  <g class="node c-blue" data-t="3.4">
+    <rect x="40" y="370" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="391" text-anchor="middle" dominant-baseline="central">字母谱生成 letters.py</text>
+    <text class="t2" x="340" y="411" text-anchor="middle" dominant-baseline="central">MIDI 整数 → 音名，按她逐音确认的终稿形态排布</text>
+  </g>
+  <line data-t="3.9" class="arr" x1="340" y1="428" x2="340" y2="452"/>
+
+  <rect data-t="4.0" x="40" y="460" width="3" height="12" fill="var(--s3)"/>
+  <text data-t="4.0" class="lane" x="50" y="470">验证层 · 四路并行</text>
+  <g data-t="4.1">
+    <line class="br" x1="110.5" y1="480" x2="569.5" y2="480"/>
+    <line class="br" x1="110.5" y1="480" x2="110.5" y2="496"/>
+    <line class="br" x1="263.5" y1="480" x2="263.5" y2="496"/>
+    <line class="br" x1="416.5" y1="480" x2="416.5" y2="496"/>
+    <line class="br" x1="569.5" y1="480" x2="569.5" y2="496"/>
+  </g>
+  <g class="node c-amber" data-t="4.3">
+    <rect x="40" y="498" width="141" height="56" rx="10"/>
+    <text class="t1" x="110.5" y="519" text-anchor="middle" dominant-baseline="central">pyin 逐帧</text>
+    <text class="t2" x="110.5" y="539" text-anchor="middle" dominant-baseline="central">搜索域 C2–A5</text>
+  </g>
+  <g class="node c-amber" data-t="4.45">
+    <rect x="193" y="498" width="141" height="56" rx="10"/>
+    <text class="t1" x="263.5" y="519" text-anchor="middle" dominant-baseline="central">RMS 包络</text>
+    <text class="t2" x="263.5" y="539" text-anchor="middle" dominant-baseline="central">有声无音符=漏检</text>
+  </g>
+  <g class="node c-amber" data-t="4.6">
+    <rect x="346" y="498" width="141" height="56" rx="10"/>
+    <text class="t1" x="416.5" y="519" text-anchor="middle" dominant-baseline="central">稳定段聚类</text>
+    <text class="t2" x="416.5" y="539" text-anchor="middle" dominant-baseline="central">稳定帧取中位数</text>
+  </g>
+  <g class="node c-amber" data-t="4.75">
+    <rect x="499" y="498" width="141" height="56" rx="10"/>
+    <text class="t1" x="569.5" y="519" text-anchor="middle" dominant-baseline="central">颤音指纹</text>
+    <text class="t2" x="569.5" y="539" text-anchor="middle" dominant-baseline="central">揉弦定位旋律</text>
+  </g>
+  <g data-t="5.2">
+    <line class="br" x1="110.5" y1="554" x2="110.5" y2="568"/>
+    <line class="br" x1="263.5" y1="554" x2="263.5" y2="568"/>
+    <line class="br" x1="416.5" y1="554" x2="416.5" y2="568"/>
+    <line class="br" x1="569.5" y1="554" x2="569.5" y2="568"/>
+    <line class="br" x1="110.5" y1="568" x2="569.5" y2="568"/>
+  </g>
+  <line data-t="5.35" class="arr" x1="340" y1="570" x2="340" y2="592"/>
+  <g class="node c-amber" data-t="5.45">
+    <rect x="40" y="594" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="615" text-anchor="middle" dominant-baseline="central">逐音判定：OK / 近似 / 不一致</text>
+    <text class="t2" x="340" y="635" text-anchor="middle" dominant-baseline="central">MIDI 整数比较，等音异名零歧义 · rec18 终态 27 OK + 1 近似 + 0 不一致</text>
+  </g>
+  <line data-t="5.8" class="arr" x1="340" y1="652" x2="340" y2="674"/>
+  <g class="node c-gray" data-t="5.9">
+    <rect x="40" y="676" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="697" text-anchor="middle" dominant-baseline="central">不一致 = 人工拆分候选点（唯一回流环）</text>
+    <text class="t2" x="340" y="717" text-anchor="middle" dominant-baseline="central">人工听审 → 修 provided.lab → 重跑（跳过转录）· rec18 音#5 在 2.26s 拆出 G2</text>
+  </g>
+  <line data-t="6.2" class="arr" x1="340" y1="734" x2="340" y2="758"/>
+
+  <rect data-t="6.3" x="40" y="766" width="3" height="12" fill="var(--s5)"/>
+  <text data-t="6.3" class="lane" x="50" y="776">排谱层 · render_abc() 五步流水线</text>
+  <g class="node c-red" data-t="7.7">
+    <rect x="40" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="92" y="809" text-anchor="middle" dominant-baseline="central">起音咬格</text>
+    <text class="t2" x="92" y="829" text-anchor="middle" dominant-baseline="central">秒→八分格</text>
+  </g>
+  <line data-t="8.2" class="arr" x1="146" y1="816" x2="162" y2="816"/>
+  <g class="node c-red" data-t="8.3">
+    <rect x="164" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="216" y="809" text-anchor="middle" dominant-baseline="central">连奏填充</text>
+    <text class="t2" x="216" y="829" text-anchor="middle" dominant-baseline="central">气口并前音</text>
+  </g>
+  <line data-t="8.8" class="arr" x1="270" y1="816" x2="286" y2="816"/>
+  <g class="node c-red" data-t="8.9">
+    <rect x="288" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="340" y="809" text-anchor="middle" dominant-baseline="central">跨小节切分</text>
+    <text class="t2" x="340" y="829" text-anchor="middle" dominant-baseline="central">长音线上切</text>
+  </g>
+  <line data-t="9.4" class="arr" x1="394" y1="816" x2="410" y2="816"/>
+  <g class="node c-red" data-t="9.5">
+    <rect x="412" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="464" y="809" text-anchor="middle" dominant-baseline="central">拆 tie</text>
+    <text class="t2" x="464" y="829" text-anchor="middle" dominant-baseline="central">5 格拆 4+1</text>
+  </g>
+  <line data-t="10.0" class="arr" x1="518" y1="816" x2="534" y2="816"/>
+  <g class="node c-red" data-t="10.1">
+    <rect x="536" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="588" y="809" text-anchor="middle" dominant-baseline="central">拼写+谱号</text>
+    <text class="t2" x="588" y="829" text-anchor="middle" dominant-baseline="central">滞回切谱号</text>
+  </g>
+  <line data-t="12.0" class="arr" x1="340" y1="846" x2="340" y2="868"/>
+  <g class="node c-red" data-t="12.3">
+    <rect x="40" y="870" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="891" text-anchor="middle" dominant-baseline="central">score.abc（唯一事实源）</text>
+    <text class="t2" x="340" y="911" text-anchor="middle" dominant-baseline="central">页面显示与下载件一律以磁盘文件为准，杜绝快照漂移</text>
+  </g>
+  <line data-t="12.7" class="arr" x1="340" y1="928" x2="340" y2="952"/>
+
+  <rect data-t="12.3" x="40" y="960" width="3" height="12" fill="var(--s2)"/>
+  <text data-t="12.3" class="lane" x="50" y="970">输出层 · 排谱三件套</text>
+  <g data-t="12.6">
+    <line class="br" x1="136" y1="980" x2="544" y2="980"/>
+    <line class="br" x1="136" y1="980" x2="136" y2="996"/>
+    <line class="br" x1="340" y1="980" x2="340" y2="996"/>
+    <line class="br" x1="544" y1="980" x2="544" y2="996"/>
+  </g>
+  <g class="node c-green" data-t="12.8">
+    <rect x="40" y="998" width="192" height="56" rx="10"/>
+    <text class="t1" x="136" y="1019" text-anchor="middle" dominant-baseline="central">abcjs 页内渲染</text>
+    <text class="t2" x="136" y="1039" text-anchor="middle" dominant-baseline="central">即时谱，宽度自适应</text>
+  </g>
+  <g class="node c-green" data-t="12.95">
+    <rect x="244" y="998" width="192" height="56" rx="10"/>
+    <text class="t1" x="340" y="1019" text-anchor="middle" dominant-baseline="central">abcm2ps → SVG</text>
+    <text class="t2" x="340" y="1039" text-anchor="middle" dominant-baseline="central">批量出图，零依赖</text>
+  </g>
+  <g class="node c-green" data-t="13.1">
+    <rect x="448" y="998" width="192" height="56" rx="10"/>
+    <text class="t1" x="544" y="1019" text-anchor="middle" dominant-baseline="central">abc2xml → MuseScore</text>
+    <text class="t2" x="544" y="1039" text-anchor="middle" dominant-baseline="central">MuseScore 4 出打印级 PDF</text>
+  </g>
+  <g data-t="13.25">
+    <line class="br" x1="136" y1="1054" x2="136" y2="1068"/>
+    <line class="br" x1="340" y1="1054" x2="340" y2="1068"/>
+    <line class="br" x1="544" y1="1054" x2="544" y2="1068"/>
+    <line class="br" x1="136" y1="1068" x2="544" y2="1068"/>
+  </g>
+  <line data-t="13.35" class="arr" x1="340" y1="1070" x2="340" y2="1092"/>
+  <g class="node c-green" data-t="13.5">
+    <rect x="40" y="1094" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="1115" text-anchor="middle" dominant-baseline="central">工作台交付</text>
+    <text class="t2" x="340" y="1135" text-anchor="middle" dominant-baseline="central">32 处术语气泡（悬停 / 轻点）· 全站挂隐蔽前缀，根路径 404 · 隧道外网访问 · 手机单列适配</text>
+  </g>
+
+  <g class="node c-gray" data-t="14.2">
+    <rect x="40" y="1172" width="600" height="100" rx="10"/>
+    <text class="t1" x="60" y="1194" dominant-baseline="central">全程铁律</text>
+    <text class="t2" x="60" y="1216" dominant-baseline="central">pyin 搜索域封 C2–A5 —— 不封顶必出整八度伪影</text>
+    <text class="t2" x="60" y="1236" dominant-baseline="central">音高比对一律 MIDI 整数 —— 字符串被写法骗，浮点被 466.2 骗</text>
+    <text class="t2" x="60" y="1256" dominant-baseline="central">量化逐音单调推进；谱号升降门槛不对称（≥C4 升 / ≤G3 降）</text>
+  </g>
+
+  <circle class="dot" r="5" opacity="0">
+    <animateMotion dur="22s" repeatCount="indefinite" calcMode="linear"
+                   keyPoints="0;0;1;1" keyTimes="0;0.0182;0.6273;1">
+      <mpath href="#mainpath" xlink:href="#mainpath"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="22s" repeatCount="indefinite"
+             values="0;0;1;1;0;0" keyTimes="0;0.0182;0.03;0.6;0.635;1"/>
+  </circle>
+</svg>
+
+  <footer>
+    动画为纯 SVG SMIL 实现，零外部依赖 · 点上方色块可跳到对应层 · 打印时自动转静态全图
+  </footer>
+</div>
+
+<script>
+(function(){
+  var NS = "http://www.w3.org/2000/svg";
+  var T = 22, FADE = 0.35, OUT = T - 0.7;
+  var svg = document.getElementById("flow");
+
+  function q(el, name, val){ el.setAttribute(name, val); }
+  function kt(t){ return (Math.min(Math.max(t / T, 0), 1)).toFixed(4); }
+
+  document.querySelectorAll("[data-t]").forEach(function(el){
+    var t0 = parseFloat(el.getAttribute("data-t"));
+    var a = Math.max(0, t0 - 0.02), b = t0 + FADE;
+    var times = "0;" + kt(a) + ";" + kt(b) + ";" + kt(OUT) + ";" + kt(OUT + 0.4) + ";1";
+    q(el, "opacity", "0");
+
+    var an = document.createElementNS(NS, "animate");
+    q(an, "attributeName", "opacity");
+    q(an, "dur", T + "s");
+    q(an, "repeatCount", "indefinite");
+    q(an, "values", "0;0;1;1;0;0");
+    q(an, "keyTimes", times);
+    el.appendChild(an);
+
+    if (el.classList.contains("node")) {
+      var at = document.createElementNS(NS, "animateTransform");
+      q(at, "attributeName", "transform");
+      q(at, "type", "translate");
+      q(at, "dur", T + "s");
+      q(at, "repeatCount", "indefinite");
+      q(at, "values", "0 7;0 7;0 0;0 0;0 0;0 0");
+      q(at, "keyTimes", times);
+      el.appendChild(at);
+
+      var rect = el.querySelector("rect");
+      if (rect) {
+        var sw = document.createElementNS(NS, "animate");
+        q(sw, "attributeName", "stroke-width");
+        q(sw, "dur", T + "s");
+        q(sw, "repeatCount", "indefinite");
+        q(sw, "values", "1;1;3;1;1;1");
+        q(sw, "keyTimes", "0;" + kt(a) + ";" + kt(t0 + 0.22) + ";" + kt(t0 + 0.75) + ";" + kt(OUT + 0.4) + ";1");
+        rect.appendChild(sw);
+      }
+    }
+  });
+
+  var phases = [
+    { t: 0.0,  k: "in",  html: "<b>输入层</b> · 上传录音与参数，分叉两路：走标准化转录，或直接用已核对的 lab 跳过转录" },
+    { t: 2.9,  k: "tr",  html: "<b>转录层</b> · SheetSage2 听写出 lab（起音｜音高｜止音），再落成字母谱" },
+    { t: 4.0,  k: "vf",  html: "<b>验证层</b> · pyin / RMS / 稳定段聚类 / 颤音指纹四路并行，汇成逐音判定；不一致即人工拆分候选点" },
+    { t: 6.3,  k: "sc",  html: "<b>排谱层</b> · 五步把秒数落成合法小节：咬格 → 连奏填充 → 跨小节切分 → 拆 tie → 拼写与谱号" },
+    { t: 12.3, k: "out", html: "<b>输出层</b> · 三件套并行出谱（页内 / SVG / PDF），最后汇进工作台交付" },
+    { t: 14.2, k: "fin", html: "<b>全链完成</b> · 主链单向，唯一的回流环是「不一致 → 人工改 lab → 重跑」" }
+  ];
+  var phaseEl = document.getElementById("phase");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var clock = document.getElementById("clock");
+  var prog = document.getElementById("prog");
+  var lastIdx = -1;
+
+  function tick(){
+    var t = svg.getCurrentTime() % T;
+    clock.textContent = t.toFixed(1) + " / " + T.toFixed(1) + " s";
+    prog.style.width = (t / T * 100).toFixed(2) + "%";
+    var idx = 0;
+    for (var i = 0; i < phases.length; i++) { if (t >= phases[i].t) idx = i; }
+    if (idx !== lastIdx) {
+      lastIdx = idx;
+      phaseEl.innerHTML = phases[idx].html;
+      chips.forEach(function(c){ c.classList.toggle("on", c.getAttribute("data-k") === phases[idx].k); });
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  var btnToggle = document.getElementById("btnToggle");
+  var paused = false;
+  btnToggle.addEventListener("click", function(){
+    if (paused) { svg.unpauseAnimations(); btnToggle.textContent = "暂停"; }
+    else { svg.pauseAnimations(); btnToggle.textContent = "继续"; }
+    paused = !paused;
+  });
+  document.getElementById("btnReplay").addEventListener("click", function(){
+    svg.setCurrentTime(0);
+    if (paused) { svg.unpauseAnimations(); btnToggle.textContent = "暂停"; paused = false; }
+  });
+  chips.forEach(function(c){
+    c.addEventListener("click", function(){
+      svg.setCurrentTime(parseFloat(c.getAttribute("data-t")));
+    });
+  });
+
+  window.addEventListener("beforeprint", function(){
+    document.querySelectorAll("[data-t]").forEach(function(el){
+      el.setAttribute("opacity", "1");
+      el.querySelectorAll("animate, animateTransform").forEach(function(n){ n.remove(); });
+    });
+    var dot = svg.querySelector(".dot");
+    if (dot) dot.setAttribute("opacity", "0");
+  });
+})();
+</script>
+</body>
+</html>

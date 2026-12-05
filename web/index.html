@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大提琴转写工作台</title>
+<style>
+  :root { --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Microsoft YaHei",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:18px 28px; background:#fff; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:20px; } header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+  main { max-width:980px; margin:0 auto; padding:20px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; }
+  h2 { margin:0 0 12px; font-size:15px; }
+  label { font-size:13px; color:var(--muted); display:block; margin:8px 0 3px; }
+  input[type=text],input[type=number],select { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
+  button { padding:7px 16px; border:0; border-radius:6px; background:#1e293b; color:#fff; font-size:14px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.ghost { background:#e2e8f0; color:var(--ink); }
+  .row { display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:120px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  td.v-OK { color:var(--ok); font-weight:600; } td.v-近似 { color:var(--warn); font-weight:600; }
+  td.v-不一致, td.v-无F0 { color:var(--bad); font-weight:600; }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:12px; font-size:14px; line-height:1.7; white-space:pre-wrap; }
+  #log { max-height:180px; overflow:auto; font-size:12px; color:var(--muted); }
+  .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; background:var(--line); margin-left:8px; }
+  .summary span { margin-right:12px; font-size:13px; }
+  details { margin-top:10px; } summary { cursor:pointer; font-size:13px; color:var(--muted); }
+  .trace td { font-size:12px; padding:3px 8px; }
+  audio { width:100%; margin-top:8px; }
+  .task-item { padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; cursor:pointer; font-size:14px; display:flex; justify-content:space-between; }
+  .task-item:hover { background:var(--bg); }
+  .st-done { color:var(--ok); } .st-error { color:var(--bad); } .st-running { color:#2563eb; }
+  .hidden { display:none; }
+  #msg { color:var(--bad); font-size:13px; margin-top:8px; }
+  /* 术语悬停解释 */
+  .term { border-bottom:1px dashed #94a3b8; cursor:help; position:relative; }
+  .term:hover::after, .term.on::after { content:attr(data-tip); position:absolute; left:50%; transform:translateX(-50%);
+    top:calc(100% + 8px); background:#1e293b; color:#f8fafc; padding:9px 11px; border-radius:6px;
+    font-size:12px; line-height:1.7; width:280px; white-space:normal; z-index:999; text-align:left;
+    font-weight:normal; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .term:hover::before, .term.on::before { content:""; position:absolute; top:calc(100% + 3px); left:50%;
+    transform:translateX(-50%); border:5px solid transparent; border-bottom-color:#1e293b; z-index:999; }
+  .hint { font-size:12px; color:var(--muted); margin-top:6px; }
+  .hint .term { color:var(--ink); }
+  /* 移动端适配 */
+  @media (max-width: 720px) {
+    header { padding:14px; }
+    main { padding:10px; }
+    section { padding:12px; }
+    .row { flex-direction:column; align-items:stretch; gap:8px; }
+    .row > div { max-width:none !important; }
+    button { padding:10px 18px; font-size:15px; width:100%; }
+    input[type=text],input[type=number],select { font-size:16px; width:100%; }
+    table { font-size:12px; }
+    th,td { padding:6px 5px; }
+    /* 手机端气泡改为屏幕居中，避免靠边词条被裁出屏幕；过长可滚动 */
+    .term:hover::after, .term.on::after { position:fixed; left:50%; top:45%;
+      transform:translate(-50%,-50%); width:min(320px,88vw); max-height:65vh; overflow:auto;
+      z-index:9999; text-align:left; }
+    .term:hover::before, .term.on::before { display:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>大提琴转写工作台 <span class="pill" id="health"></span></h1>
+  <p><span class="term" data-tip="AI 听录音、自动把听到的音写成谱子，像「听写」">转录</span> → <span class="term" data-tip="用字母（C、D、E…）记谱子，比五线谱简单直观">字母谱</span> → <span class="term" data-tip="把转录出的每个音逐一「对答案」，检查有没有记错">逐音验证</span>。铁律内置：<span class="term" data-tip="一种逐瞬间测量音高的算法，回答「此刻是哪个音」。就像给每个瞬间问一句：你现在唱的是什么？">pyin</span> 全音域 C2–A5、<span class="term" data-tip="给音高编号的数字系统（60=中央C）。电脑比较音高用它，绝不会因为写法不同（如 A♯ 和 Bb）而误判">MIDI 号</span>比较、<span class="term" data-tip="多个声部同时响（旋律+伴奏）。这种情况下单音算法会「看花眼」，要换别的验证方法">复调</span>走<span class="term" data-tip="看声音有没有「揉弦」式的小抖动：真人拉的旋律会微微抖动，机器伴奏纹丝不动。以此区分哪边是真旋律">颤音指纹</span>。</p>
+  <p class="hint">提示：页面里<b>虚线标注的词</b>，鼠标停上去（手机轻点）会弹出初学者说明，移开或点别处即消失。</p>
+</header>
+<main>
+  <section>
+    <h2>新建任务</h2>
+    <div class="row">
+      <div><label>音频文件（wav/mp3/m4a/flac）</label><input type="file" id="f_audio" accept="audio/*,.wav,.mp3,.m4a,.flac"></div>
+      <div><label><span class="term" data-tip="转录结果的清单文件：记录每个音从第几秒响到第几秒、是什么音。已有以前转录过的结果就不用重新转录">现成 .lab（可选，跳过转录）</span></label><input type="file" id="f_lab" accept=".lab,.txt"></div>
+      <div style="max-width:150px"><label><span class="term" data-tip="两种验证路线：① 只有琴声的干净录音用「逐音对答案」；② 带伴奏的录音用「揉弦抖动」判别。不确定就先试独奏干录">模式</span></label>
+        <select id="mode" style="width:100%">
+          <option value="solo">独奏干录（pyin 路）</option>
+          <option value="accompanied">带伴奏（颤音指纹路）</option>
+        </select></div>
+      <div style="max-width:110px"><label><span class="term" data-tip="调号决定哪些音天然升/降半音，写谱更干净。rec18 这类曲子是 G 小调，不知道就保持默认">调号</span></label>
+        <select id="key" style="width:100%">
+          <option value="Gm">Gm</option><option value="Cm">Cm</option><option value="Dm">Dm</option><option value="Am">Am</option>
+          <option value="C">C</option><option value="G">G</option><option value="D">D</option><option value="F">F</option><option value="Bb">Bb</option>
+        </select></div>
+      <div style="max-width:110px"><label><span class="term" data-tip="每分钟的拍数，数字越大节奏越快。不知道就保持默认 82，之后可改">BPM</span></label><input type="number" id="bpm" value="82" step="0.5" style="width:100%"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:2"><label>标题（可选）</label><input type="text" id="title" placeholder="如 rec18 现场录音" style="width:100%"></div>
+      <div style="flex:0"><label style="visibility:hidden">.</label>
+        <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px;margin:0">
+          <input type="checkbox" id="oct" checked><span class="term" data-tip="AI 对大提琴低音区常「记高一整个八度」（实测每次都犯）。勾选后程序自动把结果降回来。只有干录需要">干录降八度修正</span></label></div>
+      <div style="flex:0"><button onclick="submitTask()">提交并运行</button></div>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <section>
+    <h2>历史任务</h2>
+    <div id="tasklist"></div>
+  </section>
+
+  <section id="detail" class="hidden">
+    <h2 id="d_title"></h2>
+    <div class="summary" id="d_summary"></div>
+    <div id="d_status" style="font-size:13px;color:var(--muted);margin:6px 0"></div>
+    <audio id="d_audio" controls></audio>
+    <pre id="log"></pre>
+
+    <div id="sec_letters" class="hidden"><h2><span class="term" data-tip="用字母（C、D、E…）记出来的谱子，一行一小节，「—」表示延长一拍，「|」是小节线">字母谱</span></h2><pre id="d_letters"></pre></div>
+
+    <div id="sec_abc" class="hidden">
+      <h2><span class="term" data-tip="由字母谱自动转成的标准记谱，可直接打印或导入打谱软件。源文本格式叫 ABC，是乐谱界的 Markdown">五线谱（自动生成）</span>
+      <a id="abc_dl" href="#" download style="font-size:12px;margin-left:10px">下载 .abc</a>
+      <a id="svg_dl" href="#" target="_blank" rel="noopener" style="font-size:12px;margin-left:10px">出图 SVG（新窗口预览）</a>
+      <a id="pdf_dl" href="#" target="_blank" rel="noopener" style="font-size:12px;margin-left:10px">导出 PDF（新窗口预览）</a></h2>
+      <div id="d_abc"></div>
+    </div>
+
+    <div id="sec_verify" class="hidden">
+      <h2><span class="term" data-tip="把每个转录出来的音逐一和「实际听到的音」对答案">逐音验证</span></h2>
+      <table id="d_table"></table>
+      <details id="sec_missing"><summary><span class="term" data-tip="录音里明明有声音（响度不低），转录清单里却没有对应音符——像漏抄的笔记。需要人工补查">疑似漏检（能量高但无音符覆盖）</span></summary><div id="d_missing"></div></details>
+      <details id="sec_trace"><summary><span class="term" data-tip="把判定有疑问的音，在每个瞬间的实测音高连成一条线列出来，用来看它到底「站」在哪个音上、有没有滑音">争议音逐帧轨迹</span></summary><div id="d_trace"></div></details>
+    </div>
+    <div id="sec_energy" class="hidden"><h2><span class="term" data-tip="响度曲线：曲线高的地方录音响、低的地方轻。淡蓝色竖条是转录出的音符区间。曲线高但没有蓝条的地方 = 可能漏检">RMS 能量包络（淡蓝 = 音符区间）</span></h2><div id="d_energy"></div></div>
+  </section>
+</main>
+<script src="vendor/abcjs-basic-min.js"></script>
+<script>
+let cur = null, timer = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+// 术语气泡点按触发（手机无 hover；桌面悬停仍有效）
+document.addEventListener("click", e => {
+  const t = e.target.closest(".term");
+  document.querySelectorAll(".term.on").forEach(x => { if(x !== t) x.classList.remove("on"); });
+  if(t) t.classList.toggle("on");
+});
+
+async function refreshList(){
+  const r = await fetch("api/tasks"); const ts = await r.json();
+  $("tasklist").innerHTML = ts.map(t =>
+    `<div class="task-item" onclick="openTask('${t.id}')">
+       <span>${esc(t.title)} <span style="color:var(--muted);font-size:12px">${esc(t.created||"")} · ${t.mode==="solo"?"干录":"伴奏"} · ${t.bpm}BPM</span></span>
+       <span class="st-${t.status}">${t.status}</span></div>`).join("")
+    || `<div style="color:var(--muted);font-size:13px">暂无任务</div>`;
+}
+
+async function openTask(id){
+  cur = id; $("detail").classList.remove("hidden");
+  $("d_audio").src = `api/tasks/${id}/audio`;
+  poll(); if(timer) clearInterval(timer); timer = setInterval(poll, 1500);
+}
+
+const VERDICT_TIP = {
+  "OK": "完全对上了：实测音高与答案差不到半个半音",
+  "近似": "接近但有偏差（差 0.6–1 个半音）。常见原因：演奏者按弦略偏高（实测偏 sharp）",
+  "不一致": "差超过 1 个半音，不能自动确认。点「轨迹」看逐帧音高，人工判定",
+  "无F0": "这一段没测到清晰的音高（音太短或太弱），需要人工听",
+  "OK(模型音=旋律)": "AI 认的音的位置测到揉弦 → AI 记对了",
+  "旋律在低八度": "揉弦出现在低八度的位置 → 真正的旋律比 AI 记的低八度",
+  "两带都揉(需人工)": "两个位置都有抖动，机器分不出，需要人工听",
+  "伴奏/谐波(需人工)": "两个位置都很稳，这段可能是伴奏或泛音，需要人工听",
+};
+function vTerm(k){
+  const tip = VERDICT_TIP[k];
+  return tip ? `<span class="term" data-tip="${tip}">${k}</span>` : k;
+}
+
+async function poll(){
+  if(!cur) return;
+  const r = await fetch(`api/tasks/${cur}`);
+  if(!r.ok) return;
+  const t = await r.json();
+  $("d_title").textContent = `${t.title} (${t.id})`;
+  $("d_status").textContent = `状态: ${t.status} · ${t.mode==="solo"?"干录/pyin":"伴奏/颤音指纹"} · ${t.bpm} BPM`;
+  $("log").textContent = (t.log||[]).join("\n");
+  const running = t.status === "running";
+  document.querySelectorAll("button").forEach(b=>b.disabled = running);
+
+  const v = t.verify;
+  if(t.letters){ $("sec_letters").classList.remove("hidden");
+    $("d_letters").innerHTML = esc(t.letters.text).replace(/BPM/g, `<span class="term" data-tip="每分钟的拍数，数字越大节奏越快">BPM</span>`); }
+  if(t.abc){
+    $("sec_abc").classList.remove("hidden");
+    $("abc_dl").href = `api/tasks/${t.id}/abc`;
+    $("svg_dl").href = `api/tasks/${t.id}/svg?inline=1`;
+    $("pdf_dl").href = `api/tasks/${t.id}/pdf?inline=1`;
+    if(window.ABCJS){
+      $("d_abc").innerHTML = "";
+      const w = Math.min(860, Math.max(300, $("d_abc").clientWidth || 860));
+      ABCJS.renderAbc($("d_abc"), t.abc, {scale: w < 560 ? 0.82 : 1.0, staffwidth: w, paddingtop: 4});
+    } else {
+      $("d_abc").innerHTML = `<pre>${esc(t.abc)}</pre>`;
+    }
+  }
+  if(v){
+    $("sec_verify").classList.remove("hidden");
+    $("d_summary").innerHTML = Object.entries(v.summary).map(([k,n])=>`<span>${vTerm(k)}: <b>${n}</b></span>`).join("");
+    if(v.mode === "accompanied") renderAcc(v.rows);
+    else renderSolo(v.rows);
+    if(v.missing && v.missing.length){
+      $("sec_missing").classList.remove("hidden");
+      $("d_missing").innerHTML = `<table><tr><th>起</th><th>止</th></tr>` +
+        v.missing.map(m=>`<tr><td>${m.start}s</td><td>${m.end}s</td></tr>`).join("") + `</table>`;
+    } else $("sec_missing").classList.add("hidden");
+    if(v.energy_svg){ $("sec_energy").classList.remove("hidden"); $("d_energy").innerHTML = v.energy_svg; }
+  }
+  if(t.status !== "running" && timer){ clearInterval(timer); timer = null; refreshList(); }
+}
+
+function renderSolo(rows){
+  $("d_table").innerHTML = `<tr><th>#</th>
+      <th><span class="term" data-tip="这个音在录音里从第几秒响到第几秒">区间</span></th>
+      <th><span class="term" data-tip="AI 转录认为这个音是什么">模型</span></th>
+      <th><span class="term" data-tip="降八度后「应该是什么音」，用来对答案">修正</span></th>
+      <th><span class="term" data-tip="程序实际测出来的音高。括号里是频率（Hz），数字是每秒振动的次数">pyin实测</span></th>
+      <th><span class="term" data-tip="对答案的结果：OK=一致；近似=接近但略偏；不一致=差得多，要人工看轨迹">判定</span></th></tr>` +
+    rows.map(r=>{
+      const trace = r.verdict==="不一致" ? ` <a href="#" onclick="showTrace(${r.idx});return false" style="font-size:12px">轨迹</a>` : "";
+      const stab = r.slide_note ? ` <span class="term" data-tip="取音符中音高「站稳」的那一段来判定，因为中位数会被音尾的滑音带偏">稳定段</span>` : "";
+      return `<tr><td>${r.idx}</td><td>${r.start}–${r.end}s</td><td>${r.model_name}</td><td>${r.target_name}</td>`
+        + `<td>${r.measured_name||"无F0"}${r.measured_hz?` (${r.measured_hz}Hz)`:""}${stab}</td>`
+        + `<td class="v-${r.verdict}">${vTerm(r.verdict)}${r.diff!=null?` (${r.diff>0?"+":""}${r.diff}半音)`:""}${trace}</td></tr>`;
+    }).join("");
+  window._rows = rows;
+}
+
+function renderAcc(rows){
+  $("d_table").innerHTML = `<tr><th>#</th>
+      <th><span class="term" data-tip="这个音在录音里从第几秒响到第几秒">区间</span></th>
+      <th><span class="term" data-tip="AI 转录认为这个音是什么">模型</span></th>
+      <th><span class="term" data-tip="在这个音的频率位置「开个探针」，听有没有揉弦抖动">带1(模型音)</span></th>
+      <th><span class="term" data-tip="在低一倍频率的位置再开个探针。若抖动出现在这里，说明旋律其实在低八度">带2(低八度)</span></th>
+      <th><span class="term" data-tip="哪边有揉弦抖动，哪边就是真人拉的旋律；两边都稳 = 这段是伴奏或泛音，需人工听">判定</span></th></tr>` +
+    rows.map(r=>{
+      const d = (r.detail||[]).map(b=>b.status ? `${b.band} 能量不足`
+        : `${b.band} <span class="term" data-tip="音高抖动的幅度，单位是音分（100音分=1个半音）。真人揉弦通常超过15音分">深度${b.depth_cents}音分</span>/<span class="term" data-tip="每秒抖动几次。揉弦一般在每秒3-10次">摆动${b.wobble_hz}Hz</span>${b.vibrato?" <span class='term' data-tip='有揉弦抖动 → 是真人演奏的旋律'>★揉弦</span>":" <span class='term' data-tip='纹丝不动 → 是机器伴奏或泛音'>稳</span>"}`).join("<br>");
+      return `<tr><td>${r.idx}</td><td>${r.start}–${r.end}s</td><td>${r.model_name}</td><td>${d}</td><td class="v-${r.verdict.startsWith("OK")?"OK":r.verdict.startsWith("低八度")?"不一致":"近似"}">${vTerm(r.verdict)}</td></tr>`;
+    }).join("");
+}
+
+function showTrace(idx){
+  const r = window._rows.find(x=>x.idx===idx);
+  $("sec_trace").classList.remove("hidden");
+  $("d_trace").innerHTML = `<p style="font-size:13px">音 #${idx} ${r.model_name} → 修正 ${r.target_name}：<span class="hint">每一行是某个瞬间的实测音高。前几行稳定的就是这个音的真实音高；后面突然变成另一个音 = <span class="term" data-tip="音高从上一个音滑到下一个音的连接，像滑梯。它常把自动判定带偏">滑音</span>，不算错音</span></p>` +
+    `<table class="trace"><tr><th><span class="term" data-tip="录音里的时间点（秒）">时间</span></th>` +
+    `<th><span class="term" data-tip="实测的振动频率（每秒次数）">频率</span></th>` +
+    `<th><span class="term" data-tip="频率对应的音名（C、D、E…）">音名</span></th></tr>` +
+    r.trace.map(p=>`<tr><td>${p.t}s</td><td>${p.hz}Hz</td><td>${p.name}</td></tr>`).join("") + `</table>`;
+  $("sec_trace").open = true;
+}
+
+async function submitTask(){
+  const a = $("f_audio").files[0];
+  if(!a){ $("msg").textContent = "请先选音频文件"; return; }
+  $("msg").textContent = "上传中...";
+  const fd = new FormData();
+  fd.append("audio", a);
+  if($("f_lab").files[0]) fd.append("lab", $("f_lab").files[0]);
+  fd.append("mode", $("mode").value);
+  fd.append("bpm", $("bpm").value);
+  fd.append("key", $("key").value);
+  fd.append("octave_down", $("oct").checked);
+  fd.append("title", $("title").value);
+  const r = await fetch("api/tasks", {method:"POST", body:fd});
+  if(!r.ok){ $("msg").textContent = "上传失败 " + r.status; return; }
+  const {id} = await r.json();
+  $("msg").textContent = "已提交，后台转录中...";
+  await refreshList(); openTask(id);
+}
+
+refreshList();
+fetch("api/tasks").then(r=>{ if(r.ok) $("health").textContent = "服务正常"; })
+  .catch(()=> $("health").textContent = "服务异常");
+setInterval(refreshList, 5000);
+</script>
+</body>
+</html>

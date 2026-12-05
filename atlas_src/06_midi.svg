@@ -1,0 +1,41 @@
+<svg viewBox="0 0 680 350" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>MIDI 号整数比较：把音高变成整数再比对</title>
+  <desc>频率和音名写法都有歧义，全部换算成 MIDI 整数后比较，杜绝等音异名和浮点误差造成的误判</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#888780"/>
+    </marker>
+  </defs>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">MIDI 号整数比较：音高先变成整数，再谈对错</text>
+  <text x="40" y="62" dominant-baseline="central" font-size="12" fill="#444441">换算公式：MIDI = 69 + 12·log2(频率/440)，四舍五入取整。中央C=60，A4=69</text>
+  <rect x="60" y="88" width="180" height="34" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="150" y="105" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0C447C">pyin 实测 466.2 Hz</text>
+  <path d="M242 105 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="105" r="18" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="296" y="105" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">70</text>
+  <rect x="60" y="132" width="180" height="34" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="150" y="149" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0C447C">模型拼写 A♯4</text>
+  <path d="M242 149 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="149" r="18" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="296" y="149" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">70</text>
+  <rect x="60" y="176" width="180" height="34" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="150" y="193" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0C447C">修正写法 B♭4</text>
+  <path d="M242 193 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="193" r="18" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="296" y="193" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">70</text>
+  <text x="340" y="140" dominant-baseline="central" font-size="13" font-weight="500" fill="#27500A">70 = 70 = 70</text>
+  <text x="340" y="162" dominant-baseline="central" font-size="12" fill="#27500A">同一个音——写法怎么变都判不错</text>
+  <rect x="60" y="228" width="180" height="34" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="150" y="245" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#633806">实测 A4</text>
+  <path d="M242 245 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="245" r="18" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="296" y="245" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">69</text>
+  <rect x="60" y="272" width="180" height="34" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="150" y="289" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#633806">目标 A♯4</text>
+  <path d="M242 289 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="289" r="18" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="296" y="289" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">70</text>
+  <text x="340" y="260" dominant-baseline="central" font-size="12" font-weight="500" fill="#633806">69 vs 70：差 1 半音 → 判「近似」</text>
+  <text x="340" y="282" dominant-baseline="central" font-size="12" fill="#444441">rec18 真实案例：按弦略偏高，量化判定带 0.6–1 半音</text>
+  <text x="40" y="322" dominant-baseline="central" font-size="12" fill="#444441">为什么必须用整数：字符串比较会被 A♯/B♭ 写法骗（音同字不同）；浮点比较会被 465.9/466.2 误差骗；整数没有歧义</text>
+</svg>

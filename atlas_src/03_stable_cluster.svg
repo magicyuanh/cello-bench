@@ -1,0 +1,19 @@
+<svg viewBox="0 0 680 350" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>稳定段聚类：防滑音污染的判定方法</title>
+  <desc>把音符内每帧实测音高按邻近度聚类，选帧数最多散布最小的簇取中位数判定，滑音尾巴所在簇被丢弃</desc>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">稳定段聚类：滑音会污染「全体帧取中位数」，先把帧分组再判定</text>
+  <text x="40" y="62" dominant-baseline="central" font-size="11" fill="#888780">纵向=音高（上高下低），每个点=一帧的实测音高；一个音符内</text>
+  <path d="M80 118 H460" stroke="#A32D2D" stroke-width="1" stroke-dasharray="5 3"/>
+  <text x="468" y="118" dominant-baseline="central" font-size="12" font-weight="500" fill="#A32D2D">全帧中位数：卡在两簇之间</text>
+  <path d="M85 145 H245" stroke="#3B6D11" stroke-width="1.5"/>
+  <circle cx="90" cy="145" r="4.5" fill="#185FA5"/><circle cx="115" cy="144" r="4.5" fill="#185FA5"/><circle cx="140" cy="146" r="4.5" fill="#185FA5"/><circle cx="165" cy="145" r="4.5" fill="#185FA5"/><circle cx="190" cy="144" r="4.5" fill="#185FA5"/><circle cx="215" cy="146" r="4.5" fill="#185FA5"/><circle cx="240" cy="145" r="4.5" fill="#185FA5"/>
+  <circle cx="265" cy="138" r="4.5" fill="#F0997B"/><circle cx="290" cy="130" r="4.5" fill="#F0997B"/><circle cx="315" cy="122" r="4.5" fill="#F0997B"/><circle cx="340" cy="116" r="4.5" fill="#F0997B"/><circle cx="365" cy="110" r="4.5" fill="#F0997B"/><circle cx="390" cy="105" r="4.5" fill="#F0997B"/><circle cx="415" cy="101" r="4.5" fill="#F0997B"/><circle cx="440" cy="98" r="4.5" fill="#F0997B"/>
+  <text x="330" y="88" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#993C1D">音尾滑向下一个音（帧数还不少）</text>
+  <path d="M90 178 v6 M90 184 H240 M240 178 v6" fill="none" stroke="#3B6D11" stroke-width="1"/>
+  <text x="165" y="200" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#27500A">簇1：帧数多 · 散布小 → 选中，中位数=A2 ✔</text>
+  <path d="M265 178 v6 M265 184 H440 M440 178 v6" fill="none" stroke="#A32D2D" stroke-width="1"/>
+  <text x="352" y="220" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#791F1F">簇2：滑音尾巴 → 丢弃，不参与判定</text>
+  <text x="40" y="256" dominant-baseline="central" font-size="12" fill="#444441">规则：按音高邻近度把帧分组 → 选「帧数最多、散布最小」的簇 → 簇内中位数 = 判定音</text>
+  <text x="40" y="282" dominant-baseline="central" font-size="12" fill="#444441">没有聚类时：滑音帧一多，全体中位数会滑进两簇之间的空档——判定出一个录音里根本不存在的音</text>
+  <text x="40" y="308" dominant-baseline="central" font-size="12" fill="#444441">被丢弃簇和选中簇纠缠的音，常被判「不一致」——这正是人工拆分候选点，rec18 补 G2 就靠这条轨迹定位</text>
+</svg>

@@ -1,0 +1,14 @@
+# 任务数据：含演奏者录音与谱面，隐私红线，不进仓库
+tasks/
+
+# 第三方二进制（MuseScore 便携版 / abcm2ps / abc2xml / cloudflared），不随仓库分发
+tools/
+
+# 渲染验证临时截图
+_shot/
+
+__pycache__/
+*.pyc
+
+# 隐蔽路径真值（本机私有）
+secret.txt

@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大提琴转写工作台 · 算法与流程总览</title>
+<script>document.documentElement.className = "js";</script>
+<style>
+  :root{
+    --bg:#f6f7f9; --paper:#ffffff; --ink:#1e293b; --muted:#64748b;
+    --line:#e2e8f0; --chip:#eef2f6;
+    --s1:#3b82f6; --s2:#16a34a; --s3:#d97706; --s4:#7c3aed; --s5:#dc2626;
+    --viz-font:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    --viz-series-1:#3b82f6; --viz-series-2:#16a34a;
+    --viz-series-3:#f59e0b; --viz-series-5:#ef4444;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; padding:0 16px 80px; background:var(--bg); color:var(--ink);
+    font-family:var(--viz-font); line-height:1.7;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .wrap{ max-width:940px; margin:0 auto; }
+
+  #topbar{ position:fixed; top:0; left:0; height:3px; width:0; background:var(--s1); z-index:50; }
+  #autobar{ position:fixed; top:0; left:0; height:3px; width:0; background:var(--s3); z-index:51; }
+
+  header.hero{ padding:52px 0 18px; text-align:center; }
+  h1{ font-size:26px; margin:0 0 10px; letter-spacing:.5px; }
+  .lead{ font-size:14px; color:var(--muted); margin:0 auto 22px; max-width:680px; }
+  .chains{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:8px; }
+  .chain{
+    flex:1; min-width:200px; max-width:280px; text-align:left; background:var(--paper);
+    border:1px solid var(--line); border-top:3px solid var(--muted); border-radius:12px;
+    padding:12px 16px;
+  }
+  .chain h3{ font-size:14px; margin:0 0 4px; font-weight:600; }
+  .chain p{ font-size:12.5px; color:var(--muted); margin:0; }
+  .chain.tr{ border-top-color:var(--s1); }
+  .chain.vf{ border-top-color:var(--s3); }
+  .chain.sc{ border-top-color:var(--s5); }
+
+  .toolbar{
+    position:sticky; top:0; z-index:40; display:flex; gap:8px; align-items:center;
+    justify-content:center; flex-wrap:wrap; padding:10px 0; margin:18px 0 6px;
+    background:var(--bg);
+  }
+  button{
+    font:inherit; font-size:12.5px; color:var(--ink); background:var(--paper);
+    border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer;
+  }
+  button:hover{ background:var(--chip); }
+  button.on{ background:var(--s3); color:#fff; border-color:transparent; }
+  .hint{ font-size:12px; color:var(--muted); }
+
+  section.ch{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    padding:24px 24px 20px; margin:22px 0; scroll-margin-top:70px;
+  }
+  section.ch.flow-sec{ padding:20px 24px 24px; }
+  .ch-head{ display:flex; gap:14px; align-items:flex-start; margin-bottom:14px; }
+  .no{
+    font-size:13px; font-weight:600; color:#fff; background:var(--muted);
+    border-radius:8px; padding:6px 10px; letter-spacing:1px; flex:none; margin-top:2px;
+  }
+  .ch[data-chain="tr"] .no{ background:var(--s1); }
+  .ch[data-chain="vf"] .no{ background:var(--s3); }
+  .ch[data-chain="sc"] .no{ background:var(--s5); }
+  .ch-title{ flex:1; min-width:0; }
+  .ch-title h2{ font-size:18px; margin:0 0 2px; font-weight:600; }
+  .role{ font-size:13px; color:var(--muted); margin:0; }
+  .tag{
+    flex:none; font-size:11.5px; padding:3px 10px; border-radius:999px;
+    border:1px solid var(--line); color:var(--muted); background:var(--chip); margin-top:4px;
+  }
+  .tag-tr{ color:var(--s1); border-color:var(--s1); }
+  .tag-vf{ color:var(--s3); border-color:var(--s3); }
+  .tag-sc{ color:var(--s5); border-color:var(--s5); }
+
+  .fig{ margin:0 0 16px; }
+  .paper{
+    background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px;
+    overflow:hidden;
+  }
+  .paper svg{ display:block; width:100%; height:auto; font-family:var(--viz-font); }
+
+  /* 入场动画只做「淡入」叠加：--op 是元素自身的 opacity（由 JS 从 SVG 属性读出），
+     动画值 = --op × 入场系数，绝不覆盖原属性 —— 否则 0.045 的淡底色块会变成实心黑。 */
+  .js .st{ opacity:calc(var(--op,1) * 0); transform:translateY(6px);
+           transition:opacity .45s ease, transform .45s ease;
+           transition-delay:calc(var(--i,0) * 45ms + 120ms); }
+  .js .fig.in .st{ opacity:calc(var(--op,1) * 1); transform:none; }
+
+  .pts{ margin:0 0 12px; padding-left:20px; font-size:13.5px; }
+  .pts li{ margin:6px 0; }
+  .src{ font-size:12px; color:var(--muted); }
+  code{ font-family:ui-monospace,Consolas,monospace; font-size:12px;
+        background:var(--chip); padding:1px 5px; border-radius:4px; }
+
+  .ch h2.sec{ font-size:16px; margin:0 0 12px; font-weight:600; }
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th,td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ font-size:12px; color:var(--muted); font-weight:600; }
+  td.c-no{ width:34px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .rules{ margin:0; padding-left:20px; font-size:13.5px; }
+  .rules li{ margin:6px 0; }
+
+  #nav{
+    position:fixed; right:14px; top:50%; transform:translateY(-50%); z-index:45;
+    display:flex; flex-direction:column; gap:7px;
+  }
+  #nav a{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--line);
+    background:var(--paper); color:var(--muted); font-size:10.5px; text-decoration:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #nav a.on{ background:var(--s1); color:#fff; border-color:transparent; }
+  @media (max-width:1100px){ #nav{ display:none; } }
+
+  .flow-sec .ctl{ display:flex; gap:8px; justify-content:center; align-items:center;
+                  flex-wrap:wrap; margin-bottom:10px; }
+  .flow-sec .clock{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; min-width:96px; }
+  .flow-sec .bar{ height:4px; background:var(--chip); border-radius:4px; overflow:hidden; margin:0 0 10px; }
+  .flow-sec .bar i{ display:block; height:100%; width:0; background:var(--s1); }
+  .flow-sec .chips{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; }
+  .flow-sec .chip{ font-size:12px; padding:4px 12px; border-radius:999px; cursor:pointer;
+                   border:1px solid var(--line); color:var(--muted); background:var(--paper); }
+  .flow-sec .chip.on{ color:#fff; border-color:transparent; }
+  .flow-sec .chip[data-k="in"].on{ background:var(--s4); }
+  .flow-sec .chip[data-k="tr"].on{ background:var(--s1); }
+  .flow-sec .chip[data-k="vf"].on{ background:var(--s3); }
+  .flow-sec .chip[data-k="sc"].on{ background:var(--s5); }
+  .flow-sec .chip[data-k="out"].on{ background:var(--s2); }
+  .flow-sec .chip[data-k="fin"].on{ background:var(--muted); }
+  .flow-sec .phase{ border:1px solid var(--line); border-radius:10px; background:var(--bg);
+                    padding:10px 16px; font-size:13px; text-align:center; margin-bottom:12px; min-height:42px; }
+
+  #flow .lane{ font-size:12px; fill:var(--muted); }
+  #flow .node rect{ fill:var(--paper); stroke:var(--line); stroke-width:1; }
+  #flow .node .t1{ font-size:14px; font-weight:500; fill:var(--ink); }
+  #flow .node .t2{ font-size:12px; fill:var(--muted); }
+  #flow .c-purple rect{ stroke:var(--s4); }
+  #flow .c-blue rect{ stroke:var(--s1); }
+  #flow .c-amber rect{ stroke:var(--s3); }
+  #flow .c-red rect{ stroke:var(--s5); }
+  #flow .c-green rect{ stroke:var(--s2); }
+  #flow .c-gray rect{ stroke:var(--muted); stroke-dasharray:5 4; }
+  #flow .arr{ stroke:var(--line); stroke-width:1.5; fill:none; marker-end:url(#arrowhead); }
+  #flow .br{ stroke:var(--line); stroke-width:1; fill:none; stroke-dasharray:4 3; }
+  #flow .ah{ stroke:var(--line); }
+  #flow .dot{ fill:var(--s1); stroke:var(--paper); stroke-width:1.5; }
+
+  footer{ text-align:center; font-size:12px; color:var(--muted); padding:18px 0 0; }
+  @media print{
+    body{ background:#fff; padding:0; }
+    #topbar,#autobar,#nav,.toolbar,.flow-sec .ctl,.flow-sec .bar,
+    .flow-sec .chips,.flow-sec .phase,footer{ display:none; }
+    section.ch{ break-inside:avoid; border-color:#ccc; }
+  }
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<div id="autobar"></div>
+
+<nav id="nav">
+  <a href="#ch00" data-i="0" title="全链流程（动画）"><span>00</span></a>
+      <a href="#ch01" data-i="1" title="SheetSage2 神经转录"><span>01</span></a>
+      <a href="#ch02" data-i="2" title="pyin 概率音高追踪"><span>02</span></a>
+      <a href="#ch03" data-i="3" title="稳定段聚类"><span>03</span></a>
+      <a href="#ch04" data-i="4" title="RMS 能量包络"><span>04</span></a>
+      <a href="#ch05" data-i="5" title="颤音指纹"><span>05</span></a>
+      <a href="#ch06" data-i="6" title="MIDI 号整数比较"><span>06</span></a>
+      <a href="#ch07" data-i="7" title="调号配对拼写"><span>07</span></a>
+      <a href="#ch08" data-i="8" title="整数格量化 + 不可表示时值拆 tie"><span>08</span></a>
+      <a href="#ch09" data-i="9" title="连奏填充 + 跨小节长音切分"><span>09</span></a>
+      <a href="#ch10" data-i="10" title="音区自适应谱号切换"><span>10</span></a>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>大提琴转写工作台 · 算法与流程总览</h1>
+    <p class="lead">录音进 → 字母谱 / 五线谱（SVG·PDF）出。全链十个算法，分属三条链：一条负责「听写」，一条负责「核对」，一条负责「排谱」。</p>
+    <div class="chains">
+      <div class="chain tr"><h3>转录链 · 1 个算法</h3><p>SheetSage2（MERT 底座 + 适配器）把录音听写成音符清单 lab</p></div>
+      <div class="chain vf"><h3>验证链 · 5 个算法</h3><p>pyin / 稳定段聚类 / RMS / 颤音指纹 / MIDI 整数比较，逐音核对 lab 准不准、漏没漏</p></div>
+      <div class="chain sc"><h3>排谱链 · 4 个算法</h3><p>调号拼写 / 量化拆 tie / 连奏填充与跨小节切分 / 谱号自适应，落成合法可读的谱面</p></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button id="autoBtn">自动导览</button>
+    <button id="prevBtn">上一章</button>
+    <button id="nextBtn">下一章</button>
+    <span class="hint">键盘 ← → 翻章 · 空格开关导览</span>
+  </div>
+
+  <section class="ch flow-sec" id="ch00" data-chain="flow">
+    <h2 class="sec">00 · 全链流程（动画）</h2>
+<div class="ctl">
+      <button id="btnToggle">暂停</button>
+      <button id="btnReplay">重播</button>
+      <span class="clock" id="clock">0.0 / 22.0 s</span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="chips" id="chips">
+      <span class="chip" data-k="in"  data-t="0.1">输入层</span>
+      <span class="chip" data-k="tr"  data-t="2.9">转录层</span>
+      <span class="chip" data-k="vf"  data-t="4.0">验证层</span>
+      <span class="chip" data-k="sc"  data-t="6.3">排谱层</span>
+      <span class="chip" data-k="out" data-t="12.3">输出层</span>
+      <span class="chip" data-k="fin" data-t="14.2">全链完成</span>
+    </div>
+    <div class="phase" id="phase">加载中…</div>
+    <div class="paper"><svg id="flow" viewBox="0 0 680 1292" role="img" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <title>大提琴转写工作台全链流程（动画）</title>
+  <desc>五层纵向流程：输入层分叉标准化与现成 lab，转录层 SheetSage2 出 lab 与字母谱，验证层四路并行汇成逐音判定并回流人工拆分，排谱层五步流水线落成 score.abc，输出层三件套交付工作台。</desc>
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M2 1L8 5L2 9" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <path id="mainpath" d="M340,118 L340,146 L186.5,146 L186.5,232 L340,232 L340,288 L340,370 L340,480 L416.5,480 L416.5,568 L340,568 L340,594 L340,676 L340,760 L92,760 L92,816 L588,816 L588,850 L340,850 L340,870 L340,980 L340,1068 L340,1094 L340,1150"/>
+  </defs>
+
+  <rect data-t="0.0" x="40" y="40" width="3" height="12" fill="var(--s4)"/>
+  <text data-t="0.0" class="lane" x="50" y="50">输入层</text>
+  <g class="node c-purple" data-t="0.2">
+    <rect x="40" y="62" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="83" text-anchor="middle" dominant-baseline="central">创建任务 · 上传录音 + 参数</text>
+    <text class="t2" x="340" y="103" text-anchor="middle" dominant-baseline="central">wav / 手机录音 · BPM 82 · 调号 Gm · 八度修正 · 可选现成 lab</text>
+  </g>
+  <line data-t="0.5" class="arr" x1="340" y1="120" x2="340" y2="144"/>
+  <g data-t="0.6">
+    <line class="br" x1="186.5" y1="146" x2="493.5" y2="146"/>
+    <line class="br" x1="186.5" y1="146" x2="186.5" y2="160"/>
+    <line class="br" x1="493.5" y1="146" x2="493.5" y2="160"/>
+  </g>
+  <g class="node c-purple" data-t="1.3">
+    <rect x="40" y="162" width="293" height="56" rx="10"/>
+    <text class="t1" x="186.5" y="183" text-anchor="middle" dominant-baseline="central">音频标准化</text>
+    <text class="t2" x="186.5" y="203" text-anchor="middle" dominant-baseline="central">统一转 audio.wav，后台线程跑</text>
+  </g>
+  <g class="node c-purple" data-t="1.5">
+    <rect x="347" y="162" width="293" height="56" rx="10"/>
+    <text class="t1" x="493.5" y="183" text-anchor="middle" dominant-baseline="central">现成 lab 直供</text>
+    <text class="t2" x="493.5" y="203" text-anchor="middle" dominant-baseline="central">已核对的清单 → 跳过转录</text>
+  </g>
+  <g data-t="2.4">
+    <line class="br" x1="186.5" y1="218" x2="186.5" y2="232"/>
+    <line class="br" x1="493.5" y1="218" x2="493.5" y2="232"/>
+    <line class="br" x1="186.5" y1="232" x2="493.5" y2="232"/>
+  </g>
+  <line data-t="2.7" class="arr" x1="340" y1="234" x2="340" y2="258"/>
+
+  <rect data-t="2.9" x="40" y="266" width="3" height="12" fill="var(--s1)"/>
+  <text data-t="2.9" class="lane" x="50" y="276">转录层 · SheetSage2</text>
+  <g class="node c-blue" data-t="3.0">
+    <rect x="40" y="288" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="309" text-anchor="middle" dominant-baseline="central">神经转录：录音 → lab</text>
+    <text class="t2" x="340" y="329" text-anchor="middle" dominant-baseline="central">MERT 底座冻结 2.4GB + LoRA 与解码器 219MB · 25 帧/秒 · 自回归生成起音｜音高｜止音</text>
+  </g>
+  <line data-t="3.3" class="arr" x1="340" y1="346" x2="340" y2="368"/>
+  <g class="node c-blue" data-t="3.4">
+    <rect x="40" y="370" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="391" text-anchor="middle" dominant-baseline="central">字母谱生成 letters.py</text>
+    <text class="t2" x="340" y="411" text-anchor="middle" dominant-baseline="central">MIDI 整数 → 音名，按她逐音确认的终稿形态排布</text>
+  </g>
+  <line data-t="3.9" class="arr" x1="340" y1="428" x2="340" y2="452"/>
+
+  <rect data-t="4.0" x="40" y="460" width="3" height="12" fill="var(--s3)"/>
+  <text data-t="4.0" class="lane" x="50" y="470">验证层 · 四路并行</text>
+  <g data-t="4.1">
+    <line class="br" x1="110.5" y1="480" x2="569.5" y2="480"/>
+    <line class="br" x1="110.5" y1="480" x2="110.5" y2="496"/>
+    <line class="br" x1="263.5" y1="480" x2="263.5" y2="496"/>
+    <line class="br" x1="416.5" y1="480" x2="416.5" y2="496"/>
+    <line class="br" x1="569.5" y1="480" x2="569.5" y2="496"/>
+  </g>
+  <g class="node c-amber" data-t="4.3">
+    <rect x="40" y="498" width="141" height="56" rx="10"/>
+    <text class="t1" x="110.5" y="519" text-anchor="middle" dominant-baseline="central">pyin 逐帧</text>
+    <text class="t2" x="110.5" y="539" text-anchor="middle" dominant-baseline="central">搜索域 C2–A5</text>
+  </g>
+  <g class="node c-amber" data-t="4.45">
+    <rect x="193" y="498" width="141" height="56" rx="10"/>
+    <text class="t1" x="263.5" y="519" text-anchor="middle" dominant-baseline="central">RMS 包络</text>
+    <text class="t2" x="263.5" y="539" text-anchor="middle" dominant-baseline="central">有声无音符=漏检</text>
+  </g>
+  <g class="node c-amber" data-t="4.6">
+    <rect x="346" y="498" width="141" height="56" rx="10"/>
+    <text class="t1" x="416.5" y="519" text-anchor="middle" dominant-baseline="central">稳定段聚类</text>
+    <text class="t2" x="416.5" y="539" text-anchor="middle" dominant-baseline="central">稳定帧取中位数</text>
+  </g>
+  <g class="node c-amber" data-t="4.75">
+    <rect x="499" y="498" width="141" height="56" rx="10"/>
+    <text class="t1" x="569.5" y="519" text-anchor="middle" dominant-baseline="central">颤音指纹</text>
+    <text class="t2" x="569.5" y="539" text-anchor="middle" dominant-baseline="central">揉弦定位旋律</text>
+  </g>
+  <g data-t="5.2">
+    <line class="br" x1="110.5" y1="554" x2="110.5" y2="568"/>
+    <line class="br" x1="263.5" y1="554" x2="263.5" y2="568"/>
+    <line class="br" x1="416.5" y1="554" x2="416.5" y2="568"/>
+    <line class="br" x1="569.5" y1="554" x2="569.5" y2="568"/>
+    <line class="br" x1="110.5" y1="568" x2="569.5" y2="568"/>
+  </g>
+  <line data-t="5.35" class="arr" x1="340" y1="570" x2="340" y2="592"/>
+  <g class="node c-amber" data-t="5.45">
+    <rect x="40" y="594" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="615" text-anchor="middle" dominant-baseline="central">逐音判定：OK / 近似 / 不一致</text>
+    <text class="t2" x="340" y="635" text-anchor="middle" dominant-baseline="central">MIDI 整数比较，等音异名零歧义 · rec18 终态 27 OK + 1 近似 + 0 不一致</text>
+  </g>
+  <line data-t="5.8" class="arr" x1="340" y1="652" x2="340" y2="674"/>
+  <g class="node c-gray" data-t="5.9">
+    <rect x="40" y="676" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="697" text-anchor="middle" dominant-baseline="central">不一致 = 人工拆分候选点（唯一回流环）</text>
+    <text class="t2" x="340" y="717" text-anchor="middle" dominant-baseline="central">人工听审 → 修 provided.lab → 重跑（跳过转录）· rec18 音#5 在 2.26s 拆出 G2</text>
+  </g>
+  <line data-t="6.2" class="arr" x1="340" y1="734" x2="340" y2="758"/>
+
+  <rect data-t="6.3" x="40" y="766" width="3" height="12" fill="var(--s5)"/>
+  <text data-t="6.3" class="lane" x="50" y="776">排谱层 · render_abc() 五步流水线</text>
+  <g class="node c-red" data-t="7.7">
+    <rect x="40" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="92" y="809" text-anchor="middle" dominant-baseline="central">起音咬格</text>
+    <text class="t2" x="92" y="829" text-anchor="middle" dominant-baseline="central">秒→八分格</text>
+  </g>
+  <line data-t="8.2" class="arr" x1="146" y1="816" x2="162" y2="816"/>
+  <g class="node c-red" data-t="8.3">
+    <rect x="164" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="216" y="809" text-anchor="middle" dominant-baseline="central">连奏填充</text>
+    <text class="t2" x="216" y="829" text-anchor="middle" dominant-baseline="central">气口并前音</text>
+  </g>
+  <line data-t="8.8" class="arr" x1="270" y1="816" x2="286" y2="816"/>
+  <g class="node c-red" data-t="8.9">
+    <rect x="288" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="340" y="809" text-anchor="middle" dominant-baseline="central">跨小节切分</text>
+    <text class="t2" x="340" y="829" text-anchor="middle" dominant-baseline="central">长音线上切</text>
+  </g>
+  <line data-t="9.4" class="arr" x1="394" y1="816" x2="410" y2="816"/>
+  <g class="node c-red" data-t="9.5">
+    <rect x="412" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="464" y="809" text-anchor="middle" dominant-baseline="central">拆 tie</text>
+    <text class="t2" x="464" y="829" text-anchor="middle" dominant-baseline="central">5 格拆 4+1</text>
+  </g>
+  <line data-t="10.0" class="arr" x1="518" y1="816" x2="534" y2="816"/>
+  <g class="node c-red" data-t="10.1">
+    <rect x="536" y="788" width="104" height="56" rx="8"/>
+    <text class="t1" x="588" y="809" text-anchor="middle" dominant-baseline="central">拼写+谱号</text>
+    <text class="t2" x="588" y="829" text-anchor="middle" dominant-baseline="central">滞回切谱号</text>
+  </g>
+  <line data-t="12.0" class="arr" x1="340" y1="846" x2="340" y2="868"/>
+  <g class="node c-red" data-t="12.3">
+    <rect x="40" y="870" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="891" text-anchor="middle" dominant-baseline="central">score.abc（唯一事实源）</text>
+    <text class="t2" x="340" y="911" text-anchor="middle" dominant-baseline="central">页面显示与下载件一律以磁盘文件为准，杜绝快照漂移</text>
+  </g>
+  <line data-t="12.7" class="arr" x1="340" y1="928" x2="340" y2="952"/>
+
+  <rect data-t="12.3" x="40" y="960" width="3" height="12" fill="var(--s2)"/>
+  <text data-t="12.3" class="lane" x="50" y="970">输出层 · 排谱三件套</text>
+  <g data-t="12.6">
+    <line class="br" x1="136" y1="980" x2="544" y2="980"/>
+    <line class="br" x1="136" y1="980" x2="136" y2="996"/>
+    <line class="br" x1="340" y1="980" x2="340" y2="996"/>
+    <line class="br" x1="544" y1="980" x2="544" y2="996"/>
+  </g>
+  <g class="node c-green" data-t="12.8">
+    <rect x="40" y="998" width="192" height="56" rx="10"/>
+    <text class="t1" x="136" y="1019" text-anchor="middle" dominant-baseline="central">abcjs 页内渲染</text>
+    <text class="t2" x="136" y="1039" text-anchor="middle" dominant-baseline="central">即时谱，宽度自适应</text>
+  </g>
+  <g class="node c-green" data-t="12.95">
+    <rect x="244" y="998" width="192" height="56" rx="10"/>
+    <text class="t1" x="340" y="1019" text-anchor="middle" dominant-baseline="central">abcm2ps → SVG</text>
+    <text class="t2" x="340" y="1039" text-anchor="middle" dominant-baseline="central">批量出图，零依赖</text>
+  </g>
+  <g class="node c-green" data-t="13.1">
+    <rect x="448" y="998" width="192" height="56" rx="10"/>
+    <text class="t1" x="544" y="1019" text-anchor="middle" dominant-baseline="central">abc2xml → MuseScore</text>
+    <text class="t2" x="544" y="1039" text-anchor="middle" dominant-baseline="central">MuseScore 4 出打印级 PDF</text>
+  </g>
+  <g data-t="13.25">
+    <line class="br" x1="136" y1="1054" x2="136" y2="1068"/>
+    <line class="br" x1="340" y1="1054" x2="340" y2="1068"/>
+    <line class="br" x1="544" y1="1054" x2="544" y2="1068"/>
+    <line class="br" x1="136" y1="1068" x2="544" y2="1068"/>
+  </g>
+  <line data-t="13.35" class="arr" x1="340" y1="1070" x2="340" y2="1092"/>
+  <g class="node c-green" data-t="13.5">
+    <rect x="40" y="1094" width="600" height="56" rx="10"/>
+    <text class="t1" x="340" y="1115" text-anchor="middle" dominant-baseline="central">工作台交付</text>
+    <text class="t2" x="340" y="1135" text-anchor="middle" dominant-baseline="central">32 处术语气泡（悬停 / 轻点）· 全站挂隐蔽前缀，根路径 404 · 隧道外网访问 · 手机单列适配</text>
+  </g>
+
+  <g class="node c-gray" data-t="14.2">
+    <rect x="40" y="1172" width="600" height="100" rx="10"/>
+    <text class="t1" x="60" y="1194" dominant-baseline="central">全程铁律</text>
+    <text class="t2" x="60" y="1216" dominant-baseline="central">pyin 搜索域封 C2–A5 —— 不封顶必出整八度伪影</text>
+    <text class="t2" x="60" y="1236" dominant-baseline="central">音高比对一律 MIDI 整数 —— 字符串被写法骗，浮点被 466.2 骗</text>
+    <text class="t2" x="60" y="1256" dominant-baseline="central">量化逐音单调推进；谱号升降门槛不对称（≥C4 升 / ≤G3 降）</text>
+  </g>
+
+  <circle class="dot" r="5" opacity="0">
+    <animateMotion dur="22s" repeatCount="indefinite" calcMode="linear"
+                   keyPoints="0;0;1;1" keyTimes="0;0.0182;0.6273;1">
+      <mpath href="#mainpath" xlink:href="#mainpath"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="22s" repeatCount="indefinite"
+             values="0;0;1;1;0;0" keyTimes="0;0.0182;0.03;0.6;0.635;1"/>
+  </circle>
+</svg></div>
+  </section>
+
+  <section class="ch" id="ch01" data-chain="tr">
+    <div class="ch-head">
+      <span class="no">01</span>
+      <div class="ch-title">
+        <h2>SheetSage2 神经转录</h2>
+        <p class="role">听录音 → 输出每个音的起止时间与音高（lab 文件）</p>
+      </div>
+      <span class="tag tag-tr">转录链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 578" style="font-family:var(--viz-font,ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif)">
+  <defs>
+    <marker id="aha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor" opacity="0.55"/>
+    </marker>
+    <marker id="aho2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--viz-series-3,#f59e0b)" opacity="0.9"/>
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="20" y="28" font-size="17" font-weight="700" fill="currentColor">SheetSage2 神经转录：MERT 底座 + 适配器</text>
+  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/sheetsage_run.py · 工作台的最上游：录音 → lab</text>
+
+  <!-- ① 输入 -->
+  <rect x="16" y="60" width="648" height="130" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="60" width="648" height="130" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="84" font-size="13" font-weight="700" fill="currentColor">① 输入：把声音切成帧级特征</text>
+  <text x="648" y="84" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">单段最长 5 分钟，整首直进</text>
+
+  <path d="M45 118 L55 106 L63 130 L73 100 L83 128 L93 110 L103 124 L113 104 L123 126 L133 112 L145 118" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="95" y="162" font-size="10" text-anchor="middle" fill="currentColor" opacity="0.7">录音 wav · 24kHz</text>
+
+  <line x1="152" y1="118" x2="186" y2="118" stroke="currentColor" stroke-opacity="0.5" marker-end="url(#aha)"/>
+
+  <rect x="192" y="94" width="150" height="48" rx="8" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.14" stroke="var(--viz-series-1,#3b82f6)" stroke-opacity="0.6"/>
+  <text x="267" y="114" font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">梅尔频谱 128 bins</text>
+  <text x="267" y="132" font-size="9" fill="currentColor" opacity="0.65" text-anchor="middle">n_fft 2048 · hop 240</text>
+  <text x="267" y="162" font-size="10" text-anchor="middle" fill="currentColor" opacity="0.7">25 帧/秒</text>
+
+  <line x1="348" y1="118" x2="382" y2="118" stroke="currentColor" stroke-opacity="0.5" marker-end="url(#aha)"/>
+
+  <rect x="388" y="94" width="130" height="48" rx="8" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.35"/>
+  <text x="453" y="114" font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">卷积下采样</text>
+  <text x="453" y="132" font-size="9" fill="currentColor" opacity="0.65" text-anchor="middle">深度可分离 · 核 31</text>
+  <text x="453" y="162" font-size="10" text-anchor="middle" fill="currentColor" opacity="0.7">时间轴压成帧序列</text>
+
+  <line x1="524" y1="118" x2="560" y2="118" stroke="currentColor" stroke-opacity="0.5" marker-end="url(#aha)"/>
+  <text x="570" y="114" font-size="10" fill="currentColor" opacity="0.7">帧向量流</text>
+  <text x="570" y="130" font-size="9" fill="currentColor" opacity="0.5">25 个/秒</text>
+
+  <!-- ② 编码器 -->
+  <rect x="16" y="202" width="648" height="158" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="202" width="648" height="158" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="226" font-size="13" font-weight="700" fill="currentColor">② 编码器：MERT 底座（冻结）+ LoRA 适配器（可训练）</text>
+
+  <rect x="180" y="238" width="320" height="86" rx="10" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.1" stroke="var(--viz-series-1,#3b82f6)" stroke-opacity="0.55"/>
+  <text x="340" y="260" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">MERT-v2-FullSong 底座</text>
+  <text x="340" y="278" font-size="10" fill="currentColor" opacity="0.75" text-anchor="middle">24 层 Transformer · hidden 1024 · 16 头</text>
+  <text x="340" y="296" font-size="10" fill="currentColor" opacity="0.75" text-anchor="middle">音乐 SSL 预训练 · 全部冻结（2.4GB）</text>
+  <text x="340" y="314" font-size="9" fill="currentColor" opacity="0.5" text-anchor="middle">负责「听懂」：音色 / 音高 / 演奏法的通用表征</text>
+
+  <g stroke="var(--viz-series-2,#16a34a)" fill="var(--viz-series-2,#16a34a)" fill-opacity="0.13">
+    <rect x="516" y="244" width="92" height="18" rx="5" stroke-opacity="0.7"/>
+    <rect x="516" y="268" width="92" height="18" rx="5" stroke-opacity="0.7"/>
+    <rect x="516" y="292" width="92" height="18" rx="5" stroke-opacity="0.7"/>
+  </g>
+  <g font-size="9" fill="currentColor" text-anchor="middle" font-weight="700">
+    <text x="562" y="257">LoRA r=64</text><text x="562" y="281">LoRA r=64</text><text x="562" y="305">LoRA r=64</text>
+  </g>
+  <text x="562" y="326" font-size="9" text-anchor="middle" fill="var(--viz-series-2,#16a34a)">旁路微调 · 可训练</text>
+
+  <text x="180" y="344" font-size="10" fill="currentColor" opacity="0.7">底座 2.4GB 纹丝不动；只训练 LoRA 旁路 + 解码器——适配器合计仅 219MB（CC BY-NC 4.0，需标注出处）。</text>
+
+  <line x1="500" y1="281" x2="520" y2="281" stroke="var(--viz-series-2,#16a34a)" stroke-opacity="0.6" stroke-dasharray="3 2"/>
+
+  <!-- ③ 解码器 + 输出 -->
+  <rect x="16" y="372" width="648" height="160" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="372" width="648" height="160" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="396" font-size="13" font-weight="700" fill="currentColor">③ 解码器：像听写一样，把帧向量念成音符事件</text>
+
+  <rect x="40" y="408" width="176" height="66" rx="8" fill="var(--viz-series-3,#f59e0b)" fill-opacity="0.12" stroke="var(--viz-series-3,#f59e0b)" stroke-opacity="0.6"/>
+  <text x="128" y="428" font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">解码器 · 可训练</text>
+  <text x="128" y="445" font-size="10" fill="currentColor" opacity="0.75" text-anchor="middle">6 层 · 512 维 · 8 头</text>
+  <text x="128" y="462" font-size="10" fill="currentColor" opacity="0.75" text-anchor="middle">词表 31678</text>
+  <path d="M175 480 Q125 494 78 480" fill="none" stroke="var(--viz-series-3,#f59e0b)" stroke-width="1.8" marker-end="url(#aho2)"/>
+  <text x="127" y="505" font-size="9" fill="var(--viz-series-3,#f59e0b)" text-anchor="middle">自回归 · 逐 token</text>
+
+  <line x1="222" y1="440" x2="248" y2="440" stroke="currentColor" stroke-opacity="0.5" marker-end="url(#aha)"/>
+
+  <rect x="254" y="424" width="150" height="32" rx="8" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.35"/>
+  <text x="329" y="444" font-size="10" text-anchor="middle" fill="currentColor" style="font-family:ui-monospace,Consolas,monospace">起音 | 音高 | 止音 ×N</text>
+  <text x="329" y="472" font-size="9" text-anchor="middle" fill="currentColor" opacity="0.6">时间分辨率 10ms 级</text>
+
+  <line x1="410" y1="440" x2="436" y2="440" stroke="currentColor" stroke-opacity="0.5" marker-end="url(#aha)"/>
+
+  <rect x="442" y="408" width="200" height="72" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.25"/>
+  <text x="458" y="428" font-size="10" fill="currentColor" style="font-family:ui-monospace,Consolas,monospace">2.15  2.26  57   A2</text>
+  <text x="458" y="444" font-size="10" fill="currentColor" style="font-family:ui-monospace,Consolas,monospace">2.26  2.50  55   G2</text>
+  <text x="458" y="468" font-size="9" fill="currentColor" opacity="0.65">lab 文件：每行 = 起音 止音 MIDI号</text>
+
+  <text x="32" y="522" font-size="10" fill="currentColor" opacity="0.7">rec18 实测：26s 录音 GPU 约 26s 出 lab；纯 4 核 CPU 约 1–2 分钟；bf16 半精度加载。</text>
+
+  <!-- 底部结论 -->
+  <text x="20" y="552" font-size="12" font-weight="700" fill="currentColor">冻结的「音乐理解底座」负责听懂，219MB 适配器负责听写——这就是 2.4GB+219MB 的分工。</text>
+  <text x="20" y="570" font-size="11" fill="currentColor" opacity="0.6">它产出的 lab 是全链原料：后面 pyin / RMS / 颤音指纹 / 排谱四张图，验证的都是这份清单。</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>输入侧：24 kHz 录音 → 128 个梅尔频带频谱（n_fft 2048 / hop 240）→ 每秒 25 帧；深度可分离卷积（核 31）把时间轴压成帧向量流，单段最长直进 5 分钟</li>
+      <li>编码器 = 冻结的 MERT-v2-FullSong 底座（24 层 / hidden 1024 / 2.4 GB），负责通用音乐听觉；真正为「听写大提琴」训练的只有 LoRA r=64 旁路 + 解码器，合计 219 MB</li>
+      <li>解码器 6 层 512 维、词表 31678，自回归逐 token 生成「起音｜音高｜止音」事件，时间分辨率 10 ms，落成 lab（每行 = 起音 止音 MIDI 号）</li>
+      <li>实测性能：26 s 录音 GPU 约 26 s 出 lab，纯 4 核 CPU 约 1–2 分钟 —— 后者正是敢用便宜云主机的胜负手</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/sheetsage_run.py</code></div>
+  </section>
+
+  <section class="ch" id="ch02" data-chain="vf">
+    <div class="ch-head">
+      <span class="no">02</span>
+      <div class="ch-title">
+        <h2>pyin 概率音高追踪</h2>
+        <p class="role">逐瞬间测「此刻是什么音」，全音域防八度伪影</p>
+      </div>
+      <span class="tag tag-vf">验证链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 340" width="100%" role="img">
+  <title>pyin 概率音高追踪原理</title>
+  <desc>录音切帧后每帧给出多个候选音高及概率，选概率最高者连成音高线；稳定段取中位数判定，滑音尾巴不算错音</desc>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">pyin：把录音切成小帧，逐帧问「此刻是什么音」</text>
+  <rect x="80" y="66" width="420" height="58" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <path d="M40 95 c20 -26 40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0" fill="none" stroke="#5F5E5A" stroke-width="1"/>
+  <path d="M80 60 V130" stroke="#185FA5" stroke-width="0.5" stroke-dasharray="3 3"/>
+  <path d="M500 60 V130" stroke="#185FA5" stroke-width="0.5" stroke-dasharray="3 3"/>
+  <text x="290" y="140" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#0C447C">一个音符（如 rec18 的音#5）</text>
+  <path d="M92 190 L356 190 L380 200 L404 212 L428 222 L452 228 L476 230" fill="none" stroke="#185FA5" stroke-width="1.5"/>
+  <circle cx="92" cy="190" r="4" fill="#185FA5"/><circle cx="116" cy="190" r="4" fill="#185FA5"/><circle cx="140" cy="190" r="4" fill="#185FA5"/><circle cx="164" cy="190" r="4" fill="#185FA5"/><circle cx="188" cy="190" r="4" fill="#185FA5"/><circle cx="212" cy="190" r="4" fill="#185FA5"/><circle cx="236" cy="190" r="4" fill="#185FA5"/><circle cx="260" cy="190" r="4" fill="#185FA5"/><circle cx="284" cy="190" r="4" fill="#185FA5"/><circle cx="308" cy="190" r="4" fill="#185FA5"/><circle cx="332" cy="190" r="4" fill="#185FA5"/><circle cx="356" cy="190" r="4" fill="#185FA5"/>
+  <circle cx="380" cy="200" r="4" fill="#185FA5"/><circle cx="404" cy="212" r="4" fill="#185FA5"/><circle cx="428" cy="222" r="4" fill="#185FA5"/><circle cx="452" cy="228" r="4" fill="#185FA5"/><circle cx="476" cy="230" r="4" fill="#185FA5"/>
+  <circle cx="116" cy="150" r="2.5" fill="#B4B2A9"/><circle cx="164" cy="150" r="2.5" fill="#B4B2A9"/><circle cx="212" cy="150" r="2.5" fill="#B4B2A9"/><circle cx="260" cy="150" r="2.5" fill="#B4B2A9"/><circle cx="308" cy="150" r="2.5" fill="#B4B2A9"/><circle cx="356" cy="150" r="2.5" fill="#B4B2A9"/>
+  <text x="400" y="150" dominant-baseline="central" font-size="11" fill="#888780">八度误判候选（概率低，被压掉）</text>
+  <text x="92" y="178" dominant-baseline="central" font-size="11" fill="#185FA5">选中 F0（概率最高）</text>
+  <path d="M92 252 v6 M92 258 H368 M368 252 v6" fill="none" stroke="#3B6D11" stroke-width="1"/>
+  <text x="230" y="274" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#27500A">稳定段 → 取中位数判定 = A2 ✔</text>
+  <path d="M380 252 v6 M380 258 H484 M484 252 v6" fill="none" stroke="#A32D2D" stroke-width="1"/>
+  <text x="432" y="274" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#791F1F">滑音尾巴 → 不算错音</text>
+  <circle cx="60" cy="298" r="4" fill="#185FA5"/>
+  <text x="72" y="298" dominant-baseline="central" font-size="12" fill="#444441">= 每帧的候选音（按概率给权重）</text>
+  <circle cx="316" cy="298" r="2.5" fill="#B4B2A9"/>
+  <text x="328" y="298" dominant-baseline="central" font-size="12" fill="#444441">= 低概率候选</text>
+  <text x="40" y="322" font-size="12" fill="#444441" dominant-baseline="central">铁律：搜索范围限全音域 C2–A5 —— 不封顶会盯上整数倍频率，整八度伪影就是这么来的</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>按约 20 ms 一帧切开，每帧不是只给一个答案，而是给一排候选音高各配一个概率 —— 投票制天然抗干扰</li>
+      <li>大蓝点是概率最高的 F0；小灰点是八度误判这类低概率候选，被概率机制自动压掉</li>
+      <li>把每帧 F0 连成音高线：前段平直 = 音站得稳，尾段下滑 = 大提琴运弓的自然滑音</li>
+      <li>铁律：搜索范围必须封 C2–A5。不封顶 pyin 会盯上基频的整数倍，整八度伪影就是这么来的</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/verify.py</code></div>
+  </section>
+
+  <section class="ch" id="ch03" data-chain="vf">
+    <div class="ch-head">
+      <span class="no">03</span>
+      <div class="ch-title">
+        <h2>稳定段聚类</h2>
+        <p class="role">把一帧帧音高变成可靠的「判定音」，滑音尾巴不计入</p>
+      </div>
+      <span class="tag tag-vf">验证链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 350" width="100%" role="img">
+  <title>稳定段聚类：防滑音污染的判定方法</title>
+  <desc>把音符内每帧实测音高按邻近度聚类，选帧数最多散布最小的簇取中位数判定，滑音尾巴所在簇被丢弃</desc>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">稳定段聚类：滑音会污染「全体帧取中位数」，先把帧分组再判定</text>
+  <text x="40" y="62" dominant-baseline="central" font-size="11" fill="#888780">纵向=音高（上高下低），每个点=一帧的实测音高；一个音符内</text>
+  <path d="M80 118 H460" stroke="#A32D2D" stroke-width="1" stroke-dasharray="5 3"/>
+  <text x="468" y="118" dominant-baseline="central" font-size="12" font-weight="500" fill="#A32D2D">全帧中位数：卡在两簇之间</text>
+  <path d="M85 145 H245" stroke="#3B6D11" stroke-width="1.5"/>
+  <circle cx="90" cy="145" r="4.5" fill="#185FA5"/><circle cx="115" cy="144" r="4.5" fill="#185FA5"/><circle cx="140" cy="146" r="4.5" fill="#185FA5"/><circle cx="165" cy="145" r="4.5" fill="#185FA5"/><circle cx="190" cy="144" r="4.5" fill="#185FA5"/><circle cx="215" cy="146" r="4.5" fill="#185FA5"/><circle cx="240" cy="145" r="4.5" fill="#185FA5"/>
+  <circle cx="265" cy="138" r="4.5" fill="#F0997B"/><circle cx="290" cy="130" r="4.5" fill="#F0997B"/><circle cx="315" cy="122" r="4.5" fill="#F0997B"/><circle cx="340" cy="116" r="4.5" fill="#F0997B"/><circle cx="365" cy="110" r="4.5" fill="#F0997B"/><circle cx="390" cy="105" r="4.5" fill="#F0997B"/><circle cx="415" cy="101" r="4.5" fill="#F0997B"/><circle cx="440" cy="98" r="4.5" fill="#F0997B"/>
+  <text x="330" y="88" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#993C1D">音尾滑向下一个音（帧数还不少）</text>
+  <path d="M90 178 v6 M90 184 H240 M240 178 v6" fill="none" stroke="#3B6D11" stroke-width="1"/>
+  <text x="165" y="200" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#27500A">簇1：帧数多 · 散布小 → 选中，中位数=A2 ✔</text>
+  <path d="M265 178 v6 M265 184 H440 M440 178 v6" fill="none" stroke="#A32D2D" stroke-width="1"/>
+  <text x="352" y="220" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#791F1F">簇2：滑音尾巴 → 丢弃，不参与判定</text>
+  <text x="40" y="256" dominant-baseline="central" font-size="12" fill="#444441">规则：按音高邻近度把帧分组 → 选「帧数最多、散布最小」的簇 → 簇内中位数 = 判定音</text>
+  <text x="40" y="282" dominant-baseline="central" font-size="12" fill="#444441">没有聚类时：滑音帧一多，全体中位数会滑进两簇之间的空档——判定出一个录音里根本不存在的音</text>
+  <text x="40" y="308" dominant-baseline="central" font-size="12" fill="#444441">被丢弃簇和选中簇纠缠的音，常被判「不一致」——这正是人工拆分候选点，rec18 补 G2 就靠这条轨迹定位</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>簇 1（蓝）：音符内站得稳的帧，挤在同一条音高线上 → 帧数多、散布小，中位数就是判定音</li>
+      <li>簇 2（橙）：运弓音尾滑向下个音的帧 —— 它是过渡不是音，整簇丢弃</li>
+      <li>反面教材：偷懒对全体帧取中位数，会卡在两簇之间的空档，判出一个录音里根本不存在的音</li>
+      <li>实战价值：两簇纠缠的音常被自动判「不一致」，而这个 flag 恰恰是人工拆分候选点 —— rec18 漏掉的 G2 就是顺着这条轨迹在 2.26 s 拆开的</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/verify.py</code></div>
+  </section>
+
+  <section class="ch" id="ch04" data-chain="vf">
+    <div class="ch-head">
+      <span class="no">04</span>
+      <div class="ch-title">
+        <h2>RMS 能量包络</h2>
+        <p class="role">查「有没有音被漏掉」—— 只认有没有声，不认音高</p>
+      </div>
+      <span class="tag tag-vf">验证链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 340" width="100%" role="img">
+  <title>RMS 能量包络与漏检探测</title>
+  <desc>RMS 曲线表示每帧响度，淡蓝竖条为转录音符区间，响度高但无竖条覆盖的凸起为疑似漏检</desc>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">RMS 能量包络：回答「这一刻有没有声」，不回答「是什么音」</text>
+  <path d="M40 148 C50 148 55 92 75 92 C95 92 100 148 120 148 C150 148 160 100 185 100 C210 100 220 148 250 148 C270 148 285 90 310 90 C335 90 345 148 370 148 C395 148 405 96 435 96 C465 96 475 148 500 148 C520 148 535 94 560 94 C585 94 595 148 615 148 L640 148 L640 170 L40 170 Z" fill="#F1EFE8" stroke="none"/>
+  <path d="M40 148 C50 148 55 92 75 92 C95 92 100 148 120 148 C150 148 160 100 185 100 C210 100 220 148 250 148 C270 148 285 90 310 90 C335 90 345 148 370 148 C395 148 405 96 435 96 C465 96 475 148 500 148 C520 148 535 94 560 94 C585 94 595 148 615 148 L640 148" fill="none" stroke="#185FA5" stroke-width="1.5"/>
+  <rect x="400" y="84" width="104" height="68" fill="none" stroke="#A32D2D" stroke-width="1" stroke-dasharray="4 3"/>
+  <rect x="60" y="182" width="80" height="22" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <rect x="170" y="182" width="90" height="22" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <rect x="290" y="182" width="90" height="22" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <rect x="520" y="182" width="95" height="22" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="290" y="170" dominant-baseline="central" font-size="11" fill="#888780">响度曲线（每帧均方根）</text>
+  <path d="M435 152 V206" fill="none" stroke="#A32D2D" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M430.5 201 L435 209 L439.5 201" fill="none" stroke="#A32D2D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="435" y="220" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#791F1F">疑似漏检：响度不低但没有音符覆盖</text>
+  <text x="290" y="244" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#27500A">淡蓝竖条 = 转录音符区间（来自 SheetSage2）</text>
+  <circle cx="60" cy="272" r="4" fill="#185FA5"/>
+  <text x="72" y="272" dominant-baseline="central" font-size="12" fill="#444441">曲线高 + 有竖条 → 正常音符</text>
+  <circle cx="320" cy="272" r="4" fill="#A32D2D"/>
+  <text x="332" y="272" dominant-baseline="central" font-size="12" fill="#444441">曲线高 + 无竖条 → 可能漏抄的音，转人工听</text>
+  <text x="40" y="300" dominant-baseline="central" font-size="12" fill="#444441">RMS 不认音高只认「有没有声」——所以它只当漏检探测器；音准判定交给 pyin，两条线互不越界</text>
+  <text x="40" y="322" dominant-baseline="central" font-size="12" fill="#444441">工作台结果页把它画成「能量包络图」：一图同看曲线 + 音符条 + 漏检红区</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>RMS = 把录音按帧切开后逐帧算均方根响度；曲线高的地方就是声音大的地方</li>
+      <li>淡蓝竖条是转录出的每个音符的时间区间，一条条铺在响度轴下面</li>
+      <li>红虚线框是关键场景：曲线明显凸起（有声音）却没有任何竖条（转录没记这个音）→ 标记疑似漏检，转人工听</li>
+      <li>分工：RMS 管「漏没漏」，pyin 管「准不准」，两条线互不越界，合起来才是完整验证</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/verify.py</code></div>
+  </section>
+
+  <section class="ch" id="ch05" data-chain="vf">
+    <div class="ch-head">
+      <span class="no">05</span>
+      <div class="ch-title">
+        <h2>颤音指纹</h2>
+        <p class="role">复调录音（琴 + 伴奏）里定位哪一边才是真人旋律</p>
+      </div>
+      <span class="tag tag-vf">验证链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 350" width="100%" role="img">
+  <title>颤音指纹：复调录音里认出真旋律</title>
+  <desc>在AI认的音和低八度位置各开探针测量音高抖动，真人揉弦会周期性抖动而机器伴奏纹丝不动，据此判定旋律位置</desc>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">颤音指纹：琴 + 伴奏一起响时，听谁在「揉弦」</text>
+  <text x="100" y="64" dominant-baseline="central" font-size="11" fill="#0C447C">带1 = AI 认的音（在它的频率位置开探针）</text>
+  <rect x="100" y="72" width="490" height="58" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <path d="M115 101 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#185FA5" stroke-width="1.5"/>
+  <path d="M170 92 v18 M166 92 h8 M166 110 h8" fill="none" stroke="#3B6D11" stroke-width="1"/>
+  <text x="330" y="88" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#27500A">深度 25 音分 · 摆动 5.5 Hz → ★揉弦</text>
+  <text x="100" y="140" dominant-baseline="central" font-size="11" fill="#0C447C">带2 = 低八度位置（再开一个探针对照）</text>
+  <rect x="100" y="148" width="490" height="58" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+  <path d="M115 177 H575" fill="none" stroke="#888780" stroke-width="1.5"/>
+  <text x="345" y="192" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#633806">深度 2 音分 · 纹丝不动 → 稳（机器伴奏）</text>
+  <text x="40" y="226" dominant-baseline="central" font-size="13" font-weight="500" fill="#27500A">判定：带1 在揉弦、带2 很稳 → 旋律就在 AI 认的位置（OK）</text>
+  <rect x="40" y="244" width="290" height="24" rx="6" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+  <text x="52" y="256" dominant-baseline="central" font-size="12" fill="#27500A">带1 揉 · 带2 稳 → OK（模型音=旋律）</text>
+  <rect x="350" y="244" width="290" height="24" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="362" y="256" dominant-baseline="central" font-size="12" fill="#633806">带1 稳 · 带2 揉 → 旋律在低八度</text>
+  <rect x="40" y="274" width="290" height="24" rx="6" fill="#FBEAF0" stroke="#993556" stroke-width="0.5"/>
+  <text x="52" y="286" dominant-baseline="central" font-size="12" fill="#72243E">两带都揉 → 机器分不出，需人工听</text>
+  <rect x="350" y="274" width="290" height="24" rx="6" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+  <text x="362" y="286" dominant-baseline="central" font-size="12" fill="#444441">两带都稳 → 这段是伴奏或泛音，需人工听</text>
+  <text x="40" y="322" dominant-baseline="central" font-size="12" fill="#444441">原理：真人揉弦 = 音高周期性小抖动（幅度超 15 音分、每秒 3–10 次）；机器伴奏是合成波形，纹丝不动</text>
+  <text x="40" y="340" dominant-baseline="central" font-size="12" fill="#444441">单音算法在复调里会「看花眼」，改问「哪边在抖」——抖的那边就是真人拉的旋律</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>复调场景下单音算法会看花眼。颤音指纹换个问法：不问「是什么音」，问「哪边在抖」</li>
+      <li>在 AI 认的音（带 1）和低八度位置（带 2）各开一个带通探针</li>
+      <li>真人揉弦 = 音高周期性小抖动，幅度超 15 音分、每秒 3–10 次；机器伴奏/合成波形纹丝不动</li>
+      <li>四种判定：带 1 揉 = 旋律在这；带 2 揉 = 旋律其实比 AI 记的低八度（修过真实案例）；两带都揉或都稳 = 机器认输，转人工</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/vibrato.py</code></div>
+  </section>
+
+  <section class="ch" id="ch06" data-chain="vf">
+    <div class="ch-head">
+      <span class="no">06</span>
+      <div class="ch-title">
+        <h2>MIDI 号整数比较</h2>
+        <p class="role">音高统一折算成整数比对，等音异名零歧义</p>
+      </div>
+      <span class="tag tag-vf">验证链 · 贯穿全程</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 350" width="100%" role="img">
+  <title>MIDI 号整数比较：把音高变成整数再比对</title>
+  <desc>频率和音名写法都有歧义，全部换算成 MIDI 整数后比较，杜绝等音异名和浮点误差造成的误判</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#888780"/>
+    </marker>
+  </defs>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">MIDI 号整数比较：音高先变成整数，再谈对错</text>
+  <text x="40" y="62" dominant-baseline="central" font-size="12" fill="#444441">换算公式：MIDI = 69 + 12·log2(频率/440)，四舍五入取整。中央C=60，A4=69</text>
+  <rect x="60" y="88" width="180" height="34" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="150" y="105" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0C447C">pyin 实测 466.2 Hz</text>
+  <path d="M242 105 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="105" r="18" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="296" y="105" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">70</text>
+  <rect x="60" y="132" width="180" height="34" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="150" y="149" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0C447C">模型拼写 A♯4</text>
+  <path d="M242 149 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="149" r="18" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="296" y="149" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">70</text>
+  <rect x="60" y="176" width="180" height="34" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="150" y="193" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#0C447C">修正写法 B♭4</text>
+  <path d="M242 193 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="193" r="18" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/>
+  <text x="296" y="193" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">70</text>
+  <text x="340" y="140" dominant-baseline="central" font-size="13" font-weight="500" fill="#27500A">70 = 70 = 70</text>
+  <text x="340" y="162" dominant-baseline="central" font-size="12" fill="#27500A">同一个音——写法怎么变都判不错</text>
+  <rect x="60" y="228" width="180" height="34" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="150" y="245" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#633806">实测 A4</text>
+  <path d="M242 245 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="245" r="18" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="296" y="245" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">69</text>
+  <rect x="60" y="272" width="180" height="34" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="150" y="289" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#633806">目标 A♯4</text>
+  <path d="M242 289 H276" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="296" cy="289" r="18" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="296" y="289" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">70</text>
+  <text x="340" y="260" dominant-baseline="central" font-size="12" font-weight="500" fill="#633806">69 vs 70：差 1 半音 → 判「近似」</text>
+  <text x="340" y="282" dominant-baseline="central" font-size="12" fill="#444441">rec18 真实案例：按弦略偏高，量化判定带 0.6–1 半音</text>
+  <text x="40" y="322" dominant-baseline="central" font-size="12" fill="#444441">为什么必须用整数：字符串比较会被 A♯/B♭ 写法骗（音同字不同）；浮点比较会被 465.9/466.2 误差骗；整数没有歧义</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>同一个音的三种出现方式 —— pyin 实测 466.2 Hz、模型拼的 A♯4、修正写法 B♭4 —— 折算成 MIDI 号后都是 70，整数一比就齐</li>
+      <li>rec18 真实案例：实测 A4（69）vs 目标 A♯4（70），整数差 1 → 落进 0.6–1 半音判定带 → 判「近似」而不是「不一致」，既不放过也不冤枉</li>
+      <li>字符串比较会被写法骗（A♯ ≠ B♭），浮点比较会被 466.2 / 465.9 的误差骗 —— 只有整数比较零歧义</li>
+      <li>衔接：pyin 给出频率（浮点）→ 立刻折算成 MIDI 整数 → 后面所有比对（稳定段中位数、判定、分级）全在整数域进行</li>
+    </ul>
+    <div class="src">代码位置：<code>全程（verify.py / letters.py / abc.py）</code></div>
+  </section>
+
+  <section class="ch" id="ch07" data-chain="sc">
+    <div class="ch-head">
+      <span class="no">07</span>
+      <div class="ch-title">
+        <h2>调号配对拼写</h2>
+        <p class="role">决定这个音在谱面上该叫什么名字</p>
+      </div>
+      <span class="tag tag-sc">排谱链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 345" width="100%" role="img">
+  <title>调号配对拼写：同一颗音的名字由调号决定</title>
+  <desc>钢琴上同一颗黑键可以叫升A或降B，调号决定用哪个名字，拼错会变成另一个音</desc>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">调号配对拼写（enharmonic spelling）：同一个音，名字由调号说了算</text>
+  <rect x="60" y="80" width="48" height="80" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.5"/>
+  <rect x="108" y="80" width="48" height="80" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.5"/>
+  <rect x="156" y="80" width="48" height="80" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.5"/>
+  <rect x="204" y="80" width="48" height="80" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.5"/>
+  <rect x="252" y="80" width="48" height="80" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.5"/>
+  <rect x="300" y="80" width="48" height="80" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.5"/>
+  <rect x="348" y="80" width="48" height="80" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.5"/>
+  <text x="84" y="150" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">A</text>
+  <text x="132" y="150" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">B</text>
+  <text x="180" y="150" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">C</text>
+  <text x="228" y="150" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">D</text>
+  <text x="276" y="150" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">E</text>
+  <text x="324" y="150" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">F</text>
+  <text x="372" y="150" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">G</text>
+  <rect x="96" y="80" width="24" height="46" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="40" y="182" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" fill="#633806">A♯4 = B♭4：同一颗键、一个频率（466 Hz）、两个合法名字</text>
+  <rect x="40" y="208" width="600" height="30" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+  <text x="56" y="223" dominant-baseline="central" font-size="12" fill="#27500A">rec18 的 B♭2：Gm 调号自带降 B → 拼写 B♭，谱面干净无临时记号 ✔</text>
+  <rect x="40" y="244" width="600" height="30" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+  <text x="56" y="259" dominant-baseline="central" font-size="12" fill="#27500A">rec18 的 F♯2：不在自然音阶，但它是导音（半音引入主音 G）→ 写 F♯ 不写 G♭ ✔</text>
+  <rect x="40" y="280" width="600" height="30" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
+  <text x="56" y="295" dominant-baseline="central" font-size="12" fill="#791F1F">反例：误拼成 A♭ → Gm 里没这个音，解析被还原成 A → 直接变成错音（rec18 早期真踩过）</text>
+  <text x="40" y="330" dominant-baseline="central" font-size="12" fill="#444441">规则：调号音阶内的音按调号拼写；音阶外的经过音按导音/就近半音拼写——同一颗音只有一个正确名字</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>A 和 B 之间的那颗黑键：一个频率（466 Hz）、两个合法名字（A♯4 / B♭4）。音高由键盘决定，名字由调号决定</li>
+      <li>B♭2：Gm 调号本身就带降 B → 拼成 B♭，音符直接落在调号家族里，不用临时升降记号</li>
+      <li>F♯2：不在 Gm 自然音阶里，但它是导音 —— 半音引入主音 G（rec18 结尾 F♯2→G2 的正格终止就靠它）→ 必须写 F♯，不能写 G♭</li>
+      <li>拼错的代价不是难看，是变成另一个音：rec18 早期 B♭ 被误拼，解析器在 Gm 调号里找不到它，还原成了 A，验证直接标红</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/abc.py</code></div>
+  </section>
+
+  <section class="ch" id="ch08" data-chain="sc">
+    <div class="ch-head">
+      <span class="no">08</span>
+      <div class="ch-title">
+        <h2>整数格量化 + 不可表示时值拆 tie</h2>
+        <p class="role">把「秒」变成「格子」，写不出的时值拆成连线音</p>
+      </div>
+      <span class="tag tag-sc">排谱链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 572" style="font-family:var(--viz-font,ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif)">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--viz-series-1,#3b82f6)" opacity="0.7"/>
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="20" y="28" font-size="17" font-weight="700" fill="currentColor">整数格量化 + 不可表示时值拆 tie</text>
+  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/abc.py · rec18 实例（BPM 82，L:1/8）</text>
+
+  <!-- ① 实测时间 → 咬到网格 -->
+  <rect x="16" y="60" width="648" height="150" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="60" width="648" height="150" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="84" font-size="13" font-weight="700" fill="currentColor">① 实测时间 → 咬到网格</text>
+  <text x="648" y="84" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">一格 = 八分音符 ≈ 0.366s</text>
+
+  <!-- 网格竖线 -->
+  <g stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="3 3">
+    <line x1="80" y1="95" x2="80" y2="190"/><line x1="115" y1="95" x2="115" y2="190"/>
+    <line x1="150" y1="95" x2="150" y2="190"/><line x1="185" y1="95" x2="185" y2="190"/>
+    <line x1="220" y1="95" x2="220" y2="190"/><line x1="255" y1="95" x2="255" y2="190"/>
+    <line x1="290" y1="95" x2="290" y2="190"/><line x1="325" y1="95" x2="325" y2="190"/>
+    <line x1="360" y1="95" x2="360" y2="190"/><line x1="395" y1="95" x2="395" y2="190"/>
+  </g>
+  <g font-size="9" fill="currentColor" opacity="0.45" text-anchor="middle">
+    <text x="80" y="200">0</text><text x="150" y="200">2格</text><text x="220" y="200">4格</text><text x="290" y="200">6格</text>
+  </g>
+
+  <!-- 实测行 -->
+  <text x="72" y="115" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">实测</text>
+  <rect x="94" y="100" width="81" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.85"/>
+  <rect x="177" y="100" width="28" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.85"/>
+  <rect x="213" y="100" width="50" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.85"/>
+  <g font-size="10" fill="currentColor">
+    <text x="94" y="95">D2 · 0.85s</text>
+    <text x="177" y="137" opacity="0.75">G2 · 0.31s</text>
+    <text x="268" y="115">A2 · 0.50s</text>
+  </g>
+
+  <!-- 咬合箭头 -->
+  <g stroke="var(--viz-series-1,#3b82f6)" stroke-opacity="0.55" stroke-dasharray="4 3" fill="none" marker-end="url(#ah)">
+    <path d="M110 124 L92 156"/>
+    <path d="M191 124 L200 156"/>
+    <path d="M245 124 L239 156"/>
+  </g>
+
+  <!-- 咬格行 -->
+  <text x="72" y="176" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">咬格</text>
+  <rect x="80" y="160" width="70" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <rect x="185" y="160" width="35" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <rect x="220" y="160" width="35" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <g font-size="10" fill="#ffffff" opacity="0.95" text-anchor="middle" font-weight="700">
+    <text x="115" y="175">2格</text><text x="202" y="175">1格</text><text x="237" y="175">1格</text>
+  </g>
+  <text x="330" y="175" font-size="11" fill="currentColor" opacity="0.7">0.85s→2格 · 0.31s→1格（最近格四舍五入）</text>
+
+  <!-- ② 可表示集合 -->
+  <rect x="16" y="222" width="648" height="110" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="222" width="648" height="110" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="246" font-size="13" font-weight="700" fill="currentColor">② 单个音符能「吃下」的格数</text>
+
+  <g stroke="var(--viz-series-2,#16a34a)" fill="var(--viz-series-2,#16a34a)" fill-opacity="0.13">
+    <rect x="32" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="118" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="204" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="290" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="376" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="462" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+  </g>
+  <g font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">
+    <text x="69" y="280">1</text><text x="155" y="280">2</text><text x="241" y="280">3</text>
+    <text x="327" y="280">4</text><text x="413" y="280">6</text><text x="499" y="280">8</text>
+  </g>
+  <g font-size="9" fill="currentColor" opacity="0.55" text-anchor="middle">
+    <text x="241" y="288">附点=3/2格</text><text x="413" y="288">附点=6格</text>
+  </g>
+
+  <rect x="548" y="258" width="98" height="34" rx="7" fill="var(--viz-series-5,#ef4444)" fill-opacity="0.13" stroke="var(--viz-series-5,#ef4444)" stroke-opacity="0.8"/>
+  <text x="597" y="280" font-size="13" font-weight="700" fill="var(--viz-series-5,#ef4444)" text-anchor="middle">5 ✗</text>
+
+  <text x="32" y="318" font-size="11" fill="currentColor" opacity="0.75">音符只能整格或「×1.5 附点」——1、2、3、4、6、8 都行，5 写不成一个音符（d5 不是合法记谱，排谱器直接拒绝）。</text>
+
+  <!-- ③ 拆 tie -->
+  <rect x="16" y="344" width="648" height="162" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="344" width="648" height="162" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="366" font-size="13" font-weight="700" fill="currentColor">③ 5 格怎么办：拆成 tie（连线）</text>
+
+  <rect x="80" y="392" width="140" height="34" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <rect x="220" y="392" width="35" height="34" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.55"/>
+  <g font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="150" y="413">4格</text><text x="237" y="413">1格</text>
+  </g>
+  <path d="M150 388 Q193 374 237 388" fill="none" stroke="var(--viz-series-3,#f59e0b)" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="280" y="404" font-size="12" fill="currentColor">总时值 = 5 格，分毫不差</text>
+  <text x="280" y="422" font-size="11" fill="currentColor" opacity="0.65">演奏上仍是同一个音（不断开）</text>
+
+  <rect x="280" y="436" width="350" height="46" rx="8" fill="currentColor" opacity="0.06" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="296" y="456" font-size="15" font-weight="700" fill="var(--viz-series-3,#f59e0b)" style="font-family:ui-monospace,Consolas,monospace">d4-d</text>
+  <text x="296" y="473" font-size="10" fill="currentColor" opacity="0.65">L:1/8 下的标准写法：长段在前（4+1），弧线即 tie</text>
+
+  <text x="80" y="448" font-size="10" fill="currentColor" opacity="0.6" text-anchor="middle">拆法规则</text>
+  <text x="80" y="464" font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">长段在前</text>
+  <text x="80" y="478" font-size="10" fill="currentColor" opacity="0.6" text-anchor="middle">短段收尾</text>
+
+  <!-- 底部结论 -->
+  <text x="20" y="534" font-size="13" font-weight="700" fill="currentColor">实测秒 → 整数格 → 写不出的拆 tie：谱面干净，总长零误差。</text>
+  <text x="20" y="554" font-size="11" fill="currentColor" opacity="0.6">附带保险：量化逐音单调推进（后音不早于前音落格），防止两音挤进同一格造成时值溢出——rec18 修 BAR 碰撞时加的约束。</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>咬格：谱面不认秒。按 BPM 算出网格（BPM 82 时一格 = 八分音符 ≈ 0.366 s），每个音的起止四舍五入到最近格线：0.85 s = 2.32 格 → 2 格；0.31 s = 0.85 格 → 1 格</li>
+      <li>可表示集合：单个音符只能吃下 1、2、4、8 格（整值）或 3、6 格（附点）。5 格写不成一个音符 —— d5 不是合法记谱，rec18 里真出现过，排谱器当场拒绝</li>
+      <li>拆 tie：把 5 格拆成 4 格 + 1 格，中间用弧线连起来 —— 谱面上是两个写得出的音符，演奏上是同一个音不断开，总时值分毫不差</li>
+      <li>附带保险：量化逐音单调推进，后一个音永远不早于前一个音落格，防止四舍五入把两个音挤进同一格、时值算出负数溢出</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/abc.py</code></div>
+  </section>
+
+  <section class="ch" id="ch09" data-chain="sc">
+    <div class="ch-head">
+      <span class="no">09</span>
+      <div class="ch-title">
+        <h2>连奏填充 + 跨小节长音切分</h2>
+        <p class="role">回答「音有多长」和「长音怎么过小节线」</p>
+      </div>
+      <span class="tag tag-sc">排谱链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 560" style="font-family:var(--viz-font,ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif)">
+  <defs>
+    <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--viz-series-1,#3b82f6)" opacity="0.7"/>
+    </marker>
+    <marker id="aho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--viz-series-3,#f59e0b)" opacity="0.9"/>
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="20" y="28" font-size="17" font-weight="700" fill="currentColor">连奏填充 + 跨小节长音切分</text>
+  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/abc.py · render_abc() 的两条时长规则</text>
+
+  <!-- ① 连奏填充 -->
+  <rect x="16" y="60" width="648" height="170" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="60" width="648" height="170" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="84" font-size="13" font-weight="700" fill="currentColor">① 连奏填充：音长 = 到下一个音的起音</text>
+  <text x="648" y="84" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">一格 ≈ 0.366s（BPM 82）</text>
+
+  <g stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3">
+    <line x1="80" y1="95" x2="80" y2="212"/><line x1="115" y1="95" x2="115" y2="212"/>
+    <line x1="150" y1="95" x2="150" y2="212"/><line x1="185" y1="95" x2="185" y2="212"/>
+    <line x1="220" y1="95" x2="220" y2="212"/><line x1="255" y1="95" x2="255" y2="212"/>
+    <line x1="290" y1="95" x2="290" y2="212"/><line x1="325" y1="95" x2="325" y2="212"/>
+    <line x1="360" y1="95" x2="360" y2="212"/><line x1="395" y1="95" x2="395" y2="212"/>
+    <line x1="430" y1="95" x2="430" y2="212"/>
+  </g>
+
+  <!-- 实测行 -->
+  <text x="72" y="120" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">实测</text>
+  <text x="94" y="100" font-size="10" fill="currentColor">D2</text>
+  <rect x="94" y="105" width="95" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.85"/>
+  <rect x="189" y="105" width="33" height="22" rx="4" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.45" stroke-dasharray="4 3"/>
+  <text x="205" y="140" font-size="9" text-anchor="middle" fill="currentColor" opacity="0.6">气口</text>
+  <text x="222" y="100" font-size="10" fill="currentColor">G2</text>
+  <rect x="222" y="105" width="35" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.85"/>
+
+  <!-- 排谱行 -->
+  <text x="72" y="185" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">排谱</text>
+  <rect x="189" y="170" width="33" height="22" fill="none" stroke="var(--viz-series-3,#f59e0b)" stroke-opacity="0.8" stroke-dasharray="4 3"/>
+  <rect x="94" y="170" width="128" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <rect x="222" y="170" width="35" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <g font-size="10" fill="#ffffff" opacity="0.95" text-anchor="middle" font-weight="700">
+    <text x="158" y="185">4格</text><text x="239" y="185">1格</text>
+  </g>
+  <path d="M192 129 L218 166" fill="none" stroke="var(--viz-series-3,#f59e0b)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#aho)"/>
+
+  <text x="470" y="172" font-size="11" fill="currentColor">音长 = 下一音起音 − 本音起音</text>
+  <text x="470" y="192" font-size="11" fill="currentColor" opacity="0.65">实测音尾在哪不管——气口并入前音</text>
+  <text x="470" y="212" font-size="11" fill="currentColor" opacity="0.65">末音同理：延到所在小节尾</text>
+
+  <!-- ② 跨小节切分 -->
+  <rect x="16" y="242" width="648" height="188" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="242" width="648" height="188" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="266" font-size="13" font-weight="700" fill="currentColor">② 跨小节长音：在小节线处切开 + tie</text>
+
+  <text x="220" y="286" font-size="10" text-anchor="middle" fill="currentColor" opacity="0.55">第 1 小节</text>
+  <text x="430" y="286" font-size="10" text-anchor="middle" fill="currentColor" opacity="0.55">第 2 小节</text>
+  <g stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3">
+    <line x1="80" y1="290" x2="80" y2="410"/><line x1="115" y1="290" x2="115" y2="410"/>
+    <line x1="150" y1="290" x2="150" y2="410"/><line x1="185" y1="290" x2="185" y2="410"/>
+    <line x1="220" y1="290" x2="220" y2="410"/><line x1="255" y1="290" x2="255" y2="410"/>
+    <line x1="290" y1="290" x2="290" y2="410"/><line x1="325" y1="290" x2="325" y2="410"/>
+    <line x1="395" y1="290" x2="395" y2="410"/><line x1="430" y1="290" x2="430" y2="410"/>
+    <line x1="465" y1="290" x2="465" y2="410"/>
+  </g>
+  <line x1="360" y1="290" x2="360" y2="415" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+
+  <rect x="255" y="305" width="105" height="30" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <rect x="360" y="305" width="70" height="30" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.55"/>
+  <text x="307" y="324" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">F♯2</text>
+  <text x="395" y="324" font-size="9" fill="#ffffff" opacity="0.9" text-anchor="middle">（延续）</text>
+  <path d="M307 300 Q351 282 395 300" fill="none" stroke="var(--viz-series-3,#f59e0b)" stroke-width="2.5" stroke-linecap="round"/>
+
+  <text x="32" y="356" font-size="11" fill="currentColor">时值 5 格 = 3 格（顶到小节线）</text>
+  <text x="32" y="372" font-size="11" fill="currentColor">+ 2 格（进下一小节）</text>
+  <text x="32" y="396" font-size="11" fill="currentColor" opacity="0.65">切开后每段都待在自己</text>
+  <text x="32" y="412" font-size="11" fill="currentColor" opacity="0.65">小节内，小节线干净落下</text>
+
+  <rect x="220" y="368" width="390" height="46" rx="8" fill="currentColor" opacity="0.06" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="236" y="388" font-size="14" font-weight="700" fill="var(--viz-series-3,#f59e0b)" style="font-family:ui-monospace,Consolas,monospace">| … F♯,3- | F♯,2 …</text>
+  <text x="236" y="405" font-size="10" fill="currentColor" opacity="0.65">弧线 tie 跨过小节线——字母谱终稿「F♯2 跨小节延续」即此形态</text>
+
+  <!-- 底部：流水线全序 -->
+  <rect x="16" y="442" width="648" height="104" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="442" width="648" height="104" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="462" font-size="12" font-weight="700" fill="currentColor">排谱流水线全序</text>
+  <g stroke="currentColor" stroke-opacity="0.35" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.08">
+    <rect x="32" y="470" width="112" height="42" rx="7" stroke="currentColor" stroke-opacity="0.3"/>
+    <rect x="160" y="470" width="112" height="42" rx="7" stroke="currentColor" stroke-opacity="0.3"/>
+    <rect x="288" y="470" width="112" height="42" rx="7" stroke="currentColor" stroke-opacity="0.3"/>
+    <rect x="416" y="470" width="112" height="42" rx="7" stroke="currentColor" stroke-opacity="0.3"/>
+    <rect x="544" y="470" width="104" height="42" rx="7" stroke="currentColor" stroke-opacity="0.3"/>
+  </g>
+  <g font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">
+    <text x="88" y="488">起音咬格</text><text x="216" y="488">连奏填时值</text>
+    <text x="344" y="488">跨小节切段</text><text x="472" y="488">不可表示拆 tie</text><text x="596" y="488">成行出谱</text>
+  </g>
+  <g font-size="9" fill="currentColor" opacity="0.55" text-anchor="middle">
+    <text x="88" y="503">单调防碰</text><text x="216" y="503">气口并入前音</text>
+    <text x="344" y="503">小节线分段</text><text x="472" y="503">上一张图</text><text x="596" y="503">谱号自适应</text>
+  </g>
+  <g font-size="13" fill="currentColor" opacity="0.6" text-anchor="middle" font-weight="700">
+    <text x="152" y="496">→</text><text x="280" y="496">→</text><text x="408" y="496">→</text><text x="536" y="496">→</text>
+  </g>
+  <text x="32" y="533" font-size="12" font-weight="700" fill="currentColor">连奏填充管「音有多长」，跨小节切分管「长音怎么过线」——合起来，任意时长都能落成可读小节。</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>连奏填充：转录器测到的音尾和下一个音起音之间有一段换弓气口，排谱时不当休止符记，直接把前音时值延长到下一个音的起音 —— 大提琴是连奏乐器，如实记气口会让谱面碎成一片</li>
+      <li>末音没有「下一个音」，就延到自己所在小节的末尾收住</li>
+      <li>跨小节切分：填充完的音可能很长（图中 F♯2 共 5 格撞上小节线）→ 3 格留在本小节顶到线上、2 格进下一小节，tie 跨过小节线。终稿里「F♯2 跨小节延续、之后到延长的 G2」正是这条规则的产物</li>
+      <li>全序：起音咬格 → 连奏填时值 → 跨小节切段 → 不可表示拆 tie（发生在切段之后）→ 成行出谱</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/abc.py</code></div>
+  </section>
+
+  <section class="ch" id="ch10" data-chain="sc">
+    <div class="ch-head">
+      <span class="no">10</span>
+      <div class="ch-title">
+        <h2>音区自适应谱号切换</h2>
+        <p class="role">让音符写在最省眼的那一行</p>
+      </div>
+      <span class="tag tag-sc">排谱链</span>
+    </div>
+    <figure class="fig"><div class="paper"><svg viewBox="0 0 680 560" style="font-family:var(--viz-font,ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif)">
+  <!-- 标题 -->
+  <text x="20" y="28" font-size="17" font-weight="700" fill="currentColor">音区自适应谱号切换</text>
+  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/abc.py · render_abc() 的谱号决策</text>
+
+  <!-- ① 固定谱号的代价 -->
+  <rect x="16" y="60" width="648" height="180" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="60" width="648" height="180" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="84" font-size="13" font-weight="700" fill="currentColor">① 为什么：大提琴音域横跨两个谱号的舒适区</text>
+  <text x="648" y="84" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">C2–A5，跨 45 个半音</text>
+
+  <text x="150" y="102" font-size="11" text-anchor="middle" fill="currentColor">固定高音谱号 · 记 G2</text>
+  <g stroke="currentColor" stroke-opacity="0.55">
+    <line x1="60" y1="110" x2="250" y2="110"/><line x1="60" y1="122.5" x2="250" y2="122.5"/>
+    <line x1="60" y1="135" x2="250" y2="135"/><line x1="60" y1="147.5" x2="250" y2="147.5"/>
+    <line x1="60" y1="160" x2="250" y2="160"/>
+  </g>
+  <g stroke="currentColor" stroke-opacity="0.45">
+    <line x1="120" y1="172.5" x2="180" y2="172.5"/>
+    <line x1="120" y1="185" x2="180" y2="185"/>
+    <line x1="120" y1="197.5" x2="180" y2="197.5"/>
+  </g>
+  <ellipse cx="150" cy="210" rx="8" ry="5.5" fill="var(--viz-series-5,#ef4444)"/>
+  <text x="164" y="214" font-size="9" fill="currentColor">G2</text>
+  <text x="150" y="232" font-size="11" font-weight="700" fill="var(--viz-series-5,#ef4444)" text-anchor="middle">✗ 3 条加线起步，越低越多</text>
+
+  <text x="520" y="102" font-size="11" text-anchor="middle" fill="currentColor">低音谱号 · 记 G2</text>
+  <g stroke="currentColor" stroke-opacity="0.55">
+    <line x1="420" y1="110" x2="620" y2="110"/><line x1="420" y1="122.5" x2="620" y2="122.5"/>
+    <line x1="420" y1="135" x2="620" y2="135"/><line x1="420" y1="147.5" x2="620" y2="147.5"/>
+    <line x1="420" y1="160" x2="620" y2="160"/>
+  </g>
+  <ellipse cx="500" cy="160" rx="8" ry="5.5" fill="var(--viz-series-2,#16a34a)"/>
+  <text x="514" y="150" font-size="9" fill="currentColor">G2</text>
+  <text x="520" y="232" font-size="11" font-weight="700" fill="var(--viz-series-2,#16a34a)" text-anchor="middle">✓ 就坐在五线最底行，零加线</text>
+
+  <!-- ② 逐小节判定 + 滞回 -->
+  <rect x="16" y="252" width="648" height="200" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="252" width="648" height="200" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="276" font-size="13" font-weight="700" fill="currentColor">② 判定：每小节取中位音，跨门槛才换谱号</text>
+
+  <rect x="70" y="322" width="570" height="22" fill="currentColor" fill-opacity="0.07"/>
+  <text x="84" y="337" font-size="10" fill="currentColor" opacity="0.7">滞回带 56–59：保持当前谱号</text>
+
+  <line x1="70" y1="300" x2="70" y2="410" stroke="currentColor" stroke-opacity="0.4"/>
+  <line x1="64" y1="322" x2="76" y2="322" stroke="currentColor" stroke-opacity="0.5"/>
+  <line x1="64" y1="344" x2="76" y2="344" stroke="currentColor" stroke-opacity="0.5"/>
+  <text x="60" y="326" font-size="9" text-anchor="end" fill="currentColor" opacity="0.7">C4·60</text>
+  <text x="60" y="348" font-size="9" text-anchor="end" fill="currentColor" opacity="0.7">G3·55</text>
+
+  <g font-size="9" fill="currentColor" opacity="0.5" text-anchor="middle">
+    <text x="130" y="296">bar1</text><text x="250" y="296">bar2</text><text x="370" y="296">bar3</text>
+    <text x="490" y="296">bar4</text><text x="610" y="296">bar5</text>
+  </g>
+
+  <g stroke="currentColor" stroke-opacity="0.2" stroke-dasharray="3 3">
+    <line x1="130" y1="397" x2="130" y2="414"/>
+    <line x1="250" y1="366" x2="250" y2="414"/>
+    <line x1="370" y1="309" x2="370" y2="414"/>
+    <line x1="490" y1="335" x2="490" y2="414"/>
+    <line x1="610" y1="397" x2="610" y2="414"/>
+  </g>
+  <g fill="var(--viz-series-1,#3b82f6)">
+    <circle cx="130" cy="397" r="5"/><circle cx="250" cy="366" r="5"/>
+    <circle cx="370" cy="309" r="5"/><circle cx="490" cy="335" r="5"/><circle cx="610" cy="397" r="5"/>
+  </g>
+  <g font-size="10" fill="currentColor" text-anchor="end">
+    <text x="120" y="401">G2·43</text><text x="240" y="370">D3·50</text>
+    <text x="360" y="313">E♭4·63</text><text x="480" y="332">A3·57</text><text x="600" y="401">G2·43</text>
+  </g>
+  <text x="500" y="318" font-size="9" fill="currentColor" opacity="0.65">在滞回带 → 保持</text>
+
+  <g>
+    <rect x="110" y="414" width="40" height="20" rx="5" fill="var(--viz-series-2,#16a34a)" fill-opacity="0.15" stroke="var(--viz-series-2,#16a34a)" stroke-opacity="0.8"/>
+    <rect x="230" y="414" width="40" height="20" rx="5" fill="var(--viz-series-2,#16a34a)" fill-opacity="0.15" stroke="var(--viz-series-2,#16a34a)" stroke-opacity="0.8"/>
+    <rect x="350" y="414" width="40" height="20" rx="5" fill="var(--viz-series-3,#f59e0b)" fill-opacity="0.18" stroke="var(--viz-series-3,#f59e0b)" stroke-opacity="0.8"/>
+    <rect x="470" y="414" width="40" height="20" rx="5" fill="var(--viz-series-3,#f59e0b)" fill-opacity="0.18" stroke="var(--viz-series-3,#f59e0b)" stroke-opacity="0.8"/>
+    <rect x="590" y="414" width="40" height="20" rx="5" fill="var(--viz-series-2,#16a34a)" fill-opacity="0.15" stroke="var(--viz-series-2,#16a34a)" stroke-opacity="0.8"/>
+  </g>
+  <g font-size="10" font-weight="700" fill="currentColor" text-anchor="middle">
+    <text x="130" y="428">低音</text><text x="250" y="428">低音</text><text x="370" y="428">高音</text>
+    <text x="490" y="428">高音</text><text x="610" y="428">低音</text>
+  </g>
+  <g font-size="9" font-weight="700" fill="var(--viz-series-3,#f59e0b)" text-anchor="middle">
+    <text x="310" y="429">≥C4 ↗ 升</text><text x="550" y="429">≤G3 ↘ 降</text>
+  </g>
+
+  <text x="32" y="448" font-size="11" fill="currentColor" opacity="0.75">中位音判定：个别溜高溜低的音劫持不了整小节的决定；rec18 全谱只切一次，无来回抖动。</text>
+
+  <!-- 底部总结 -->
+  <rect x="16" y="464" width="648" height="72" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="464" width="648" height="72" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="486" font-size="12" font-weight="700" fill="currentColor">滞回防抖：升降门槛不对称——≥C4(60) 才升、≤G3(55) 才降，中间地带保持现状。</text>
+  <text x="32" y="504" font-size="11" fill="currentColor" opacity="0.75">效果：旋律在 C4 附近徘徊时，谱号不会每小节翻面；每行谱少换谱号是专业排印的常识。</text>
+  <text x="32" y="522" font-size="11" fill="currentColor" opacity="0.6">排谱链四图至此收官：调号拼写 → 量化拆 tie → 连奏填充/跨小节切分 → 谱号自适应，render_abc() 全貌在此。</text>
+</svg></div></figure>
+    <ul class="pts">
+      <li>大提琴音域 C2–A5 跨 45 个半音，天然横跨两个谱号的舒适区。固定高音谱号记 G2，音符沉到五线底下 3 条加线起步；换低音谱号记同一个 G2，正好坐在五线最底行</li>
+      <li>逐小节判定，不是逐音：每小节取中位音高（整小节排序取中间值），个别溜高溜低的音劫持不了整小节的决定</li>
+      <li>滞回防抖：升降门槛刻意不对称 —— 升要 ≥ C4（60），降要 ≤ G3（55），中间 56–59 是「保持现状」的缓冲带。旋律在 C4 附近徘徊时谱号不会每小节翻一次面</li>
+      <li>rec18 的 PDF 正是这个形态：低音谱号起步、行内切一次高音谱号，全谱只切一次</li>
+    </ul>
+    <div class="src">代码位置：<code>pipeline/abc.py</code></div>
+  </section>
+
+  <section class="ch" id="chmap" data-chain="map">
+    <h2 class="sec">算法地图</h2>
+    <table>
+      <thead><tr><th>#</th><th>算法</th><th>位置</th><th>干什么</th></tr></thead>
+      <tbody>
+      <tr><td class="c-no">01</td><td><b>SheetSage2 神经转录</b></td><td><code>pipeline/sheetsage_run.py</code></td><td>听录音 → 输出每个音的起止时间与音高（lab 文件）</td></tr>
+      <tr><td class="c-no">02</td><td><b>pyin 概率音高追踪</b></td><td><code>pipeline/verify.py</code></td><td>逐瞬间测「此刻是什么音」，全音域防八度伪影</td></tr>
+      <tr><td class="c-no">03</td><td><b>稳定段聚类</b></td><td><code>pipeline/verify.py</code></td><td>把一帧帧音高变成可靠的「判定音」，滑音尾巴不计入</td></tr>
+      <tr><td class="c-no">04</td><td><b>RMS 能量包络</b></td><td><code>pipeline/verify.py</code></td><td>查「有没有音被漏掉」—— 只认有没有声，不认音高</td></tr>
+      <tr><td class="c-no">05</td><td><b>颤音指纹</b></td><td><code>pipeline/vibrato.py</code></td><td>复调录音（琴 + 伴奏）里定位哪一边才是真人旋律</td></tr>
+      <tr><td class="c-no">06</td><td><b>MIDI 号整数比较</b></td><td><code>全程（verify.py / letters.py / abc.py）</code></td><td>音高统一折算成整数比对，等音异名零歧义</td></tr>
+      <tr><td class="c-no">07</td><td><b>调号配对拼写</b></td><td><code>pipeline/abc.py</code></td><td>决定这个音在谱面上该叫什么名字</td></tr>
+      <tr><td class="c-no">08</td><td><b>整数格量化 + 不可表示时值拆 tie</b></td><td><code>pipeline/abc.py</code></td><td>把「秒」变成「格子」，写不出的时值拆成连线音</td></tr>
+      <tr><td class="c-no">09</td><td><b>连奏填充 + 跨小节长音切分</b></td><td><code>pipeline/abc.py</code></td><td>回答「音有多长」和「长音怎么过小节线」</td></tr>
+      <tr><td class="c-no">10</td><td><b>音区自适应谱号切换</b></td><td><code>pipeline/abc.py</code></td><td>让音符写在最省眼的那一行</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="ch" id="chrules" data-chain="map">
+    <h2 class="sec">全程铁律</h2>
+    <ul class="rules">
+      <li>pyin 搜索域封 C2–A5 —— 不封顶必出整八度伪影（用真金白银换回来的参数）</li>
+      <li>音高比对一律 MIDI 整数 —— 字符串会被写法骗，浮点会被 466.2 / 465.9 的误差骗</li>
+      <li>稳定段聚类取中位数 —— 滑音是过渡不是音；「不一致」flag 是人工拆分候选点，不是报错</li>
+      <li>量化逐音单调推进 —— 后音不早于前音落格，防时值溢出</li>
+      <li>谱号升降门槛不对称（≥ C4 才升 / ≤ G3 才降）—— 旋律徘徊时谱号不翻面</li>
+      <li>页面显示与下载件一律以磁盘 score.abc 为准 —— 杜绝快照漂移</li>
+      <li>模型权重 CC BY-NC 4.0 —— 个人使用合规，须标注出处</li>
+    </ul>
+  </section>
+
+  <footer>cello_bench · 单文件零依赖 · 图解采用固定浅色纸张底以保证十张图配色一致 · 打印时自动转静态</footer>
+</div>
+
+<script>
+
+(function(){
+  var NS = "http://www.w3.org/2000/svg";
+  var T = 22, FADE = 0.35, OUT = T - 0.7;
+  var svg = document.getElementById("flow");
+
+  function q(el, name, val){ el.setAttribute(name, val); }
+  function kt(t){ return (Math.min(Math.max(t / T, 0), 1)).toFixed(4); }
+
+  document.querySelectorAll("[data-t]").forEach(function(el){
+    var t0 = parseFloat(el.getAttribute("data-t"));
+    var a = Math.max(0, t0 - 0.02), b = t0 + FADE;
+    var times = "0;" + kt(a) + ";" + kt(b) + ";" + kt(OUT) + ";" + kt(OUT + 0.4) + ";1";
+    q(el, "opacity", "0");
+
+    var an = document.createElementNS(NS, "animate");
+    q(an, "attributeName", "opacity");
+    q(an, "dur", T + "s");
+    q(an, "repeatCount", "indefinite");
+    q(an, "values", "0;0;1;1;0;0");
+    q(an, "keyTimes", times);
+    el.appendChild(an);
+
+    if (el.classList.contains("node")) {
+      var at = document.createElementNS(NS, "animateTransform");
+      q(at, "attributeName", "transform");
+      q(at, "type", "translate");
+      q(at, "dur", T + "s");
+      q(at, "repeatCount", "indefinite");
+      q(at, "values", "0 7;0 7;0 0;0 0;0 0;0 0");
+      q(at, "keyTimes", times);
+      el.appendChild(at);
+
+      var rect = el.querySelector("rect");
+      if (rect) {
+        var sw = document.createElementNS(NS, "animate");
+        q(sw, "attributeName", "stroke-width");
+        q(sw, "dur", T + "s");
+        q(sw, "repeatCount", "indefinite");
+        q(sw, "values", "1;1;3;1;1;1");
+        q(sw, "keyTimes", "0;" + kt(a) + ";" + kt(t0 + 0.22) + ";" + kt(t0 + 0.75) + ";" + kt(OUT + 0.4) + ";1");
+        rect.appendChild(sw);
+      }
+    }
+  });
+
+  var phases = [
+    { t: 0.0,  k: "in",  html: "<b>输入层</b> · 上传录音与参数，分叉两路：走标准化转录，或直接用已核对的 lab 跳过转录" },
+    { t: 2.9,  k: "tr",  html: "<b>转录层</b> · SheetSage2 听写出 lab（起音｜音高｜止音），再落成字母谱" },
+    { t: 4.0,  k: "vf",  html: "<b>验证层</b> · pyin / RMS / 稳定段聚类 / 颤音指纹四路并行，汇成逐音判定；不一致即人工拆分候选点" },
+    { t: 6.3,  k: "sc",  html: "<b>排谱层</b> · 五步把秒数落成合法小节：咬格 → 连奏填充 → 跨小节切分 → 拆 tie → 拼写与谱号" },
+    { t: 12.3, k: "out", html: "<b>输出层</b> · 三件套并行出谱（页内 / SVG / PDF），最后汇进工作台交付" },
+    { t: 14.2, k: "fin", html: "<b>全链完成</b> · 主链单向，唯一的回流环是「不一致 → 人工改 lab → 重跑」" }
+  ];
+  var phaseEl = document.getElementById("phase");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var clock = document.getElementById("clock");
+  var prog = document.getElementById("prog");
+  var lastIdx = -1;
+
+  function tick(){
+    var t = svg.getCurrentTime() % T;
+    clock.textContent = t.toFixed(1) + " / " + T.toFixed(1) + " s";
+    prog.style.width = (t / T * 100).toFixed(2) + "%";
+    var idx = 0;
+    for (var i = 0; i < phases.length; i++) { if (t >= phases[i].t) idx = i; }
+    if (idx !== lastIdx) {
+      lastIdx = idx;
+      phaseEl.innerHTML = phases[idx].html;
+      chips.forEach(function(c){ c.classList.toggle("on", c.getAttribute("data-k") === phases[idx].k); });
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  var btnToggle = document.getElementById("btnToggle");
+  var paused = false;
+  btnToggle.addEventListener("click", function(){
+    if (paused) { svg.unpauseAnimations(); btnToggle.textContent = "暂停"; }
+    else { svg.pauseAnimations(); btnToggle.textContent = "继续"; }
+    paused = !paused;
+  });
+  document.getElementById("btnReplay").addEventListener("click", function(){
+    svg.setCurrentTime(0);
+    if (paused) { svg.unpauseAnimations(); btnToggle.textContent = "暂停"; paused = false; }
+  });
+  chips.forEach(function(c){
+    c.addEventListener("click", function(){
+      svg.setCurrentTime(parseFloat(c.getAttribute("data-t")));
+    });
+  });
+
+  window.addEventListener("beforeprint", function(){
+    document.querySelectorAll("[data-t]").forEach(function(el){
+      el.setAttribute("opacity", "1");
+      el.querySelectorAll("animate, animateTransform").forEach(function(n){ n.remove(); });
+    });
+    var dot = svg.querySelector(".dot");
+    if (dot) dot.setAttribute("opacity", "0");
+  });
+})();
+
+</script>
+
+<script>
+(function(){
+  var secs = Array.prototype.slice.call(document.querySelectorAll("section.ch"));
+  var figs = Array.prototype.slice.call(document.querySelectorAll(".fig"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll("#nav a"));
+  var topbar = document.getElementById("topbar");
+  var autobar = document.getElementById("autobar");
+  var autoBtn = document.getElementById("autoBtn");
+  var STEP = 11000;
+
+  figs.forEach(function(fig){
+    var svg = fig.querySelector("svg");
+    if (!svg || fig.classList.contains("no-stagger")) return;
+    var els = Array.prototype.filter.call(svg.children, function(e){
+      var t = e.tagName.toLowerCase();
+      return t !== "defs" && t !== "title" && t !== "desc";
+    });
+    if (els.length < 4) {
+      var inner = [];
+      els.forEach(function(e){
+        if (e.children && e.children.length) inner = inner.concat(Array.prototype.slice.call(e.children));
+      });
+      if (inner.length >= 4) els = inner;
+    }
+    els.forEach(function(e, i){
+      e.classList.add("st");
+      e.style.setProperty("--i", Math.min(i, 20));
+      // 元素自身的 opacity 属性要保留（淡底色块靠它才是淡的），
+      // 交给 CSS 变量做乘法，避免 .st 的 opacity 把原值覆盖成 1。
+      var a = e.getAttribute("opacity");
+      if (a !== null && a !== "") {
+        var v = parseFloat(a);
+        if (!isNaN(v)) e.style.setProperty("--op", String(v));
+      }
+    });
+  });
+
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (e.isIntersecting) e.target.classList.add("in");
+    });
+  }, { threshold: 0.12 });
+  figs.forEach(function(f){ io.observe(f); });
+
+  function currentIdx(){
+    var best = 0, bestTop = Infinity;
+    secs.forEach(function(s, i){
+      var r = s.getBoundingClientRect();
+      var d = Math.abs(r.top - 90);
+      if (d < bestTop) { bestTop = d; best = i; }
+    });
+    return best;
+  }
+  function markNav(i){
+    navLinks.forEach(function(a){ a.classList.toggle("on", parseInt(a.getAttribute("data-i"), 10) === i); });
+  }
+
+  window.addEventListener("scroll", function(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    topbar.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0).toFixed(2) + "%";
+    markNav(currentIdx());
+  }, { passive: true });
+
+  function goTo(i){
+    i = Math.max(0, Math.min(secs.length - 1, i));
+    secs[i].scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  var auto = false, timer = null, t0 = 0, raf = null;
+  function runBar(){
+    if (!auto) { autobar.style.width = "0"; return; }
+    var p = Math.min(1, (Date.now() - t0) / STEP);
+    autobar.style.width = (p * 100).toFixed(2) + "%";
+    raf = requestAnimationFrame(runBar);
+  }
+  function step(){
+    var i = currentIdx();
+    goTo(i + 1 < secs.length ? i + 1 : 0);
+    t0 = Date.now() + 900;
+  }
+  function setAuto(on){
+    auto = on;
+    autoBtn.classList.toggle("on", on);
+    autoBtn.textContent = on ? "停止导览" : "自动导览";
+    if (timer) { clearInterval(timer); timer = null; }
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (on) { t0 = Date.now() + 900; timer = setInterval(step, STEP); runBar(); }
+    else { autobar.style.width = "0"; }
+  }
+  autoBtn.addEventListener("click", function(){ setAuto(!auto); });
+  document.getElementById("prevBtn").addEventListener("click", function(){
+    if (auto) setAuto(false);
+    goTo(currentIdx() - 1);
+  });
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    if (auto) setAuto(false);
+    goTo(currentIdx() + 1);
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") { if (auto) setAuto(false); goTo(currentIdx() + 1); }
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { if (auto) setAuto(false); goTo(currentIdx() - 1); }
+    else if (e.key === " ") { e.preventDefault(); setAuto(!auto); }
+  });
+  navLinks.forEach(function(a){
+    a.addEventListener("click", function(ev){
+      ev.preventDefault();
+      if (auto) setAuto(false);
+      var i = parseInt(a.getAttribute("data-i"), 10);
+      if (secs[i]) goTo(i);
+    });
+  });
+
+  window.addEventListener("beforeprint", function(){
+    document.querySelectorAll(".st").forEach(function(e){
+      e.classList.remove("st");
+      e.style.removeProperty("--i");
+    });
+  });
+})();
+</script>
+</body>
+</html>

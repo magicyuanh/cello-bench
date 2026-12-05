@@ -1,0 +1,25 @@
+<svg viewBox="0 0 680 350" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>颤音指纹：复调录音里认出真旋律</title>
+  <desc>在AI认的音和低八度位置各开探针测量音高抖动，真人揉弦会周期性抖动而机器伴奏纹丝不动，据此判定旋律位置</desc>
+  <text x="40" y="40" font-size="14" font-weight="500" fill="#0C447C" dominant-baseline="central">颤音指纹：琴 + 伴奏一起响时，听谁在「揉弦」</text>
+  <text x="100" y="64" dominant-baseline="central" font-size="11" fill="#0C447C">带1 = AI 认的音（在它的频率位置开探针）</text>
+  <rect x="100" y="72" width="490" height="58" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+  <path d="M115 101 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#185FA5" stroke-width="1.5"/>
+  <path d="M170 92 v18 M166 92 h8 M166 110 h8" fill="none" stroke="#3B6D11" stroke-width="1"/>
+  <text x="330" y="88" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#27500A">深度 25 音分 · 摆动 5.5 Hz → ★揉弦</text>
+  <text x="100" y="140" dominant-baseline="central" font-size="11" fill="#0C447C">带2 = 低八度位置（再开一个探针对照）</text>
+  <rect x="100" y="148" width="490" height="58" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+  <path d="M115 177 H575" fill="none" stroke="#888780" stroke-width="1.5"/>
+  <text x="345" y="192" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#633806">深度 2 音分 · 纹丝不动 → 稳（机器伴奏）</text>
+  <text x="40" y="226" dominant-baseline="central" font-size="13" font-weight="500" fill="#27500A">判定：带1 在揉弦、带2 很稳 → 旋律就在 AI 认的位置（OK）</text>
+  <rect x="40" y="244" width="290" height="24" rx="6" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+  <text x="52" y="256" dominant-baseline="central" font-size="12" fill="#27500A">带1 揉 · 带2 稳 → OK（模型音=旋律）</text>
+  <rect x="350" y="244" width="290" height="24" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+  <text x="362" y="256" dominant-baseline="central" font-size="12" fill="#633806">带1 稳 · 带2 揉 → 旋律在低八度</text>
+  <rect x="40" y="274" width="290" height="24" rx="6" fill="#FBEAF0" stroke="#993556" stroke-width="0.5"/>
+  <text x="52" y="286" dominant-baseline="central" font-size="12" fill="#72243E">两带都揉 → 机器分不出，需人工听</text>
+  <rect x="350" y="274" width="290" height="24" rx="6" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+  <text x="362" y="286" dominant-baseline="central" font-size="12" fill="#444441">两带都稳 → 这段是伴奏或泛音，需人工听</text>
+  <text x="40" y="322" dominant-baseline="central" font-size="12" fill="#444441">原理：真人揉弦 = 音高周期性小抖动（幅度超 15 音分、每秒 3–10 次）；机器伴奏是合成波形，纹丝不动</text>
+  <text x="40" y="340" dominant-baseline="central" font-size="12" fill="#444441">单音算法在复调里会「看花眼」，改问「哪边在抖」——抖的那边就是真人拉的旋律</text>
+</svg>

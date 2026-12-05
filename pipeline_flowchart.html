@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大提琴转写工作台 · 全链流程图</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1e293b; --muted:#64748b;
+    --line:#cbd5e1; --s1:#3b82f6; --s2:#16a34a; --s3:#d97706; --s5:#dc2626; --s4:#7c3aed;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f172a; --card:#1e293b; --ink:#e2e8f0; --muted:#94a3b8; --line:#334155; }
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; padding:34px 16px 60px; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .flow{ max-width:920px; margin:0 auto; }
+  header{ text-align:center; margin-bottom:6px; }
+  h1{ font-size:22px; margin:0 0 6px; letter-spacing:.5px; }
+  .sub{ font-size:12.5px; color:var(--muted); margin:0; }
+  .stage{ margin-top:30px; }
+  .lane{
+    display:inline-block; font-size:12px; font-weight:700; letter-spacing:2px;
+    padding:3px 14px; border-radius:999px; border:1px solid; margin:0 0 14px;
+  }
+  .lane.in { color:var(--s4); border-color:var(--s4); }
+  .lane.tr  { color:var(--s1); border-color:var(--s1); }
+  .lane.vf  { color:var(--s3); border-color:var(--s3); }
+  .lane.sc  { color:var(--s5); border-color:var(--s5); }
+  .lane.out { color:var(--s2); border-color:var(--s2); }
+
+  .node{
+    border:1px solid var(--line); border-radius:10px; padding:12px 16px;
+    background:var(--card); text-align:center;
+  }
+  .node b{ font-size:14px; display:block; margin-bottom:4px; }
+  .node .d{ font-size:12px; color:var(--muted); line-height:1.75; }
+  .node .d code{
+    font-family:ui-monospace,Consolas,monospace; font-size:11px;
+    background:var(--bg); padding:1px 5px; border-radius:4px; border:1px solid var(--line);
+  }
+  .accent-in  { border-top:3px solid var(--s4); }
+  .accent-tr  { border-top:3px solid var(--s1); }
+  .accent-vf  { border-top:3px solid var(--s3); }
+  .accent-sc  { border-top:3px solid var(--s5); }
+  .accent-out { border-top:3px solid var(--s2); }
+
+  /* 垂直箭头 */
+  .down{ width:2px; height:24px; background:var(--line); margin:0 auto; position:relative; }
+  .down::after{
+    content:""; position:absolute; left:-4px; bottom:-1px;
+    border:5px solid transparent; border-top-color:var(--line); border-bottom:0;
+  }
+  .up{ width:2px; height:24px; background:var(--line); margin:0 auto; position:relative; }
+  .up::before{
+    content:""; position:absolute; left:-4px; top:-1px;
+    border:5px solid transparent; border-bottom-color:var(--line); border-top:0;
+  }
+  .dashed{ background:none; border-top:2px dashed var(--line); height:0; width:2px; }
+  .dashed::after{ top:auto; bottom:-2px; border-top-color:var(--muted); }
+
+  /* 分叉 / 汇合 */
+  .split{ display:flex; gap:14px; position:relative; padding-top:0; padding-bottom:20px; }
+  .split > .col{ flex:1; min-width:0; }
+  .split > .col::before{ content:""; display:block; width:2px; height:20px; background:var(--line); margin:0 auto; }
+  .split > .col::after{ content:""; display:block; width:2px; height:20px; background:var(--line); margin:0 auto; }
+  .split::before{
+    content:""; position:absolute; top:0; height:2px; background:var(--line);
+    left:calc(100% / (2 * var(--n,2))); right:calc(100% / (2 * var(--n,2)));
+  }
+  .mergebar{ position:relative; height:2px; background:var(--line);
+    margin-left:calc(100% / (2 * var(--n,2))); margin-right:calc(100% / (2 * var(--n,2))); }
+
+  .chain{ display:flex; gap:0; align-items:stretch; }
+  .chain .node{ flex:1; min-width:0; border-radius:8px; padding:10px 8px; }
+  .chain .harrow{
+    align-self:center; width:26px; flex:none; text-align:center;
+    color:var(--muted); font-weight:700; font-size:15px;
+  }
+  .tag{ font-size:10.5px; color:var(--s5); border:1px solid var(--s5); border-radius:4px; padding:0 4px; }
+  .foot{
+    margin-top:34px; border:1px dashed var(--line); border-radius:10px;
+    padding:14px 18px; background:var(--card);
+  }
+  .foot h2{ font-size:13px; margin:0 0 8px; letter-spacing:1px; }
+  .foot ul{ margin:0; padding-left:18px; font-size:12px; color:var(--muted); line-height:1.9; }
+  @media print{ body{ background:#fff; } .stage{ margin-top:22px; } }
+</style>
+</head>
+<body>
+<div class="flow">
+  <header>
+    <h1>大提琴转写工作台 · 全链流程</h1>
+    <p class="sub">cello_bench · FastAPI :8899 · 录音进 → 字母谱 / 五线谱（SVG·PDF）出</p>
+  </header>
+
+  <!-- 输入层 -->
+  <div class="stage">
+    <span class="lane in">输入层</span>
+    <div class="node accent-in">
+      <b>创建任务：上传录音 + 参数</b>
+      <div class="d">录音 wav / 手机录音均可 · BPM <code>82</code> · 调号 <code>Gm</code> · 八度修正 · 可选「现成 lab」</div>
+    </div>
+    <div class="down"></div>
+    <div class="split" style="--n:2">
+      <div class="col">
+        <div class="node accent-in">
+          <b>音频标准化</b>
+          <div class="d"><code>_normalize</code> → 统一 <code>audio.wav</code>（上传即返回任务号，后台线程跑）</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="node accent-in">
+          <b>现成 lab 直供</b>
+          <div class="d"><code>provided.lab</code> 已核对过的音符清单 → <b>跳过转录</b>（人工修订回流走这条路）</div>
+        </div>
+      </div>
+    </div>
+    <div class="mergebar" style="--n:2"></div>
+    <div class="down"></div>
+  </div>
+
+  <!-- 转录层 -->
+  <div class="stage" style="margin-top:0">
+    <span class="lane tr">转录层 · SheetSage2</span>
+    <div class="node accent-tr">
+      <b>神经转录：录音 → lab</b>
+      <div class="d">MERT-v2 底座 24 层 <b>冻结 2.4GB</b> ＋ LoRA r=64 旁路 + 解码器 6 层（词表 31678）<b>可训练 219MB</b> · 25 帧/秒 · 自回归生成「起音｜音高｜止音」事件</div>
+      <div class="d">输出 <code>lab</code>：每行 = 起音 止音 MIDI号 · rec18 实测 26s 录音 GPU 26s / 4核CPU 1–2 分钟</div>
+    </div>
+    <div class="down"></div>
+    <div class="node accent-tr">
+      <b>字母谱生成 <code>letters.py</code></b>
+      <div class="d">整数 MIDI 号 → 音名（<code>D2</code> <code>B♭4</code>），按她逐音确认的终稿形态排布</div>
+    </div>
+  </div>
+
+  <!-- 验证层 -->
+  <div class="stage">
+    <span class="lane vf">验证层 · 四路并行</span>
+    <div class="down" style="height:12px"></div>
+    <div class="split" style="--n:4">
+      <div class="col"><div class="node accent-vf"><b>pyin 逐帧音高</b><div class="d">概率投票选 F0<br>铁律：搜索域封 <b>C2–A5</b>（防八度伪影）</div></div></div>
+      <div class="col"><div class="node accent-vf"><b>RMS 能量包络</b><div class="d">「有声音没音符」<br>→ 疑似漏检转人工</div></div></div>
+      <div class="col"><div class="node accent-vf"><b>稳定段聚类</b><div class="d">站稳定的帧取中位数<br>滑音尾巴不计入</div></div></div>
+      <div class="col"><div class="node accent-vf"><b>颤音指纹</b><div class="d">揉弦 15 音分 / 3–10Hz<br>复调中定位真人旋律</div></div></div>
+    </div>
+    <div class="mergebar" style="--n:4"></div>
+    <div class="down"></div>
+    <div class="node accent-vf">
+      <b>逐音判定</b>
+      <div class="d">MIDI 整数比较（等音异名零歧义）→ <b>OK / 近似（±1 半音）/ 不一致</b> · rec18 终态 27 OK + 1 近似 + 0 不一致</div>
+    </div>
+    <div class="down"></div>
+    <div class="node" style="border-style:dashed; border-color:var(--muted);">
+      <b>不一致 = 人工拆分候选点</b>
+      <div class="d">人工听审 → 修 <code>provided.lab</code> → 重跑（自动跳过转录）· 实例：rec18 音#5 按逐帧轨迹在 <code>2.26s</code> 拆出被滑音吞掉的 G2</div>
+    </div>
+  </div>
+
+  <!-- 排谱层 -->
+  <div class="stage">
+    <span class="lane sc">排谱层 · render_abc() 五步流水线</span>
+    <div class="chain">
+      <div class="node accent-sc"><b>起音咬格</b><div class="d">秒 → 八分格<br>逐音单调防碰</div></div>
+      <div class="harrow">→</div>
+      <div class="node accent-sc"><b>连奏填充</b><div class="d">音长=下一音起音<br>气口不当休止</div></div>
+      <div class="harrow">→</div>
+      <div class="node accent-sc"><b>跨小节切分</b><div class="d">长音在线上切开<br>tie 跨小节</div></div>
+      <div class="harrow">→</div>
+      <div class="node accent-sc"><b>拆 tie</b><div class="d">5 格写不出<br>贪心拆 4+1</div></div>
+      <div class="harrow">→</div>
+      <div class="node accent-sc"><b>拼写+谱号</b><div class="d">调号配对拼写<br>滞回切谱号 55/60</div></div>
+    </div>
+    <div class="down"></div>
+    <div class="node accent-sc">
+      <b>score.abc（唯一事实源）</b>
+      <div class="d">页面显示与下载件一律以磁盘 <code>score.abc</code> 为准 —— 杜绝快照漂移</div>
+    </div>
+  </div>
+
+  <!-- 输出层 -->
+  <div class="stage">
+    <span class="lane out">输出层 · 排谱三件套</span>
+    <div class="down" style="height:12px"></div>
+    <div class="split" style="--n:3">
+      <div class="col"><div class="node accent-out"><b>abcjs 页内渲染</b><div class="d">浏览器即时谱 · staffwidth 自适应手机</div></div></div>
+      <div class="col"><div class="node accent-out"><b>abcm2ps → SVG</b><div class="d">批量出图 · 零依赖渲染</div></div></div>
+      <div class="col"><div class="node accent-out"><b>abc2xml → MuseScore 4 → PDF</b><div class="d">打印级交付 · 手机走 <code>?inline=1</code> 新窗预览</div></div></div>
+    </div>
+    <div class="mergebar" style="--n:3"></div>
+    <div class="down"></div>
+    <div class="node accent-out">
+      <b>工作台交付</b>
+      <div class="d">32 处初学者术语气泡（悬停 / 轻点）· 全站相对路径挂隐蔽前缀 <code>/cello-secret-path/</code>（根路径 404）· Quick / Named Tunnel 外网访问 · 移动端单列适配</div>
+    </div>
+  </div>
+
+  <!-- 铁律 -->
+  <div class="foot">
+    <h2>全程铁律</h2>
+    <ul>
+      <li>pyin 搜索域封 C2–A5 —— 不封顶必出整八度伪影（学费换来的参数）</li>
+      <li>音高比对一律 MIDI 整数 —— 字符串会被写法骗，浮点会被 466.2/465.9 骗</li>
+      <li>稳定段聚类取中位数 —— 滑音是过渡不是音；「不一致」flag 是人工拆分候选点</li>
+      <li>量化逐音单调推进 —— 后音不早于前音落格，防时值溢出</li>
+      <li>谱号升降门槛不对称（≥C4 才升 / ≤G3 才降）—— 旋律徘徊时不翻面</li>
+      <li>模型权重 CC BY-NC 4.0 —— 个人使用合规，须标注出处</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

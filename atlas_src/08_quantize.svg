@@ -1,0 +1,109 @@
+<svg viewBox="0 0 680 572" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--viz-font,ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif)">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--viz-series-1,#3b82f6)" opacity="0.7"/>
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="20" y="28" font-size="17" font-weight="700" fill="currentColor">整数格量化 + 不可表示时值拆 tie</text>
+  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/abc.py · rec18 实例（BPM 82，L:1/8）</text>
+
+  <!-- ① 实测时间 → 咬到网格 -->
+  <rect x="16" y="60" width="648" height="150" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="60" width="648" height="150" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="84" font-size="13" font-weight="700" fill="currentColor">① 实测时间 → 咬到网格</text>
+  <text x="648" y="84" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">一格 = 八分音符 ≈ 0.366s</text>
+
+  <!-- 网格竖线 -->
+  <g stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="3 3">
+    <line x1="80" y1="95" x2="80" y2="190"/><line x1="115" y1="95" x2="115" y2="190"/>
+    <line x1="150" y1="95" x2="150" y2="190"/><line x1="185" y1="95" x2="185" y2="190"/>
+    <line x1="220" y1="95" x2="220" y2="190"/><line x1="255" y1="95" x2="255" y2="190"/>
+    <line x1="290" y1="95" x2="290" y2="190"/><line x1="325" y1="95" x2="325" y2="190"/>
+    <line x1="360" y1="95" x2="360" y2="190"/><line x1="395" y1="95" x2="395" y2="190"/>
+  </g>
+  <g font-size="9" fill="currentColor" opacity="0.45" text-anchor="middle">
+    <text x="80" y="200">0</text><text x="150" y="200">2格</text><text x="220" y="200">4格</text><text x="290" y="200">6格</text>
+  </g>
+
+  <!-- 实测行 -->
+  <text x="72" y="115" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">实测</text>
+  <rect x="94" y="100" width="81" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.85"/>
+  <rect x="177" y="100" width="28" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.85"/>
+  <rect x="213" y="100" width="50" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.85"/>
+  <g font-size="10" fill="currentColor">
+    <text x="94" y="95">D2 · 0.85s</text>
+    <text x="177" y="137" opacity="0.75">G2 · 0.31s</text>
+    <text x="268" y="115">A2 · 0.50s</text>
+  </g>
+
+  <!-- 咬合箭头 -->
+  <g stroke="var(--viz-series-1,#3b82f6)" stroke-opacity="0.55" stroke-dasharray="4 3" fill="none" marker-end="url(#ah)">
+    <path d="M110 124 L92 156"/>
+    <path d="M191 124 L200 156"/>
+    <path d="M245 124 L239 156"/>
+  </g>
+
+  <!-- 咬格行 -->
+  <text x="72" y="176" font-size="11" text-anchor="end" fill="currentColor" opacity="0.65">咬格</text>
+  <rect x="80" y="160" width="70" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <rect x="185" y="160" width="35" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <rect x="220" y="160" width="35" height="22" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <g font-size="10" fill="#ffffff" opacity="0.95" text-anchor="middle" font-weight="700">
+    <text x="115" y="175">2格</text><text x="202" y="175">1格</text><text x="237" y="175">1格</text>
+  </g>
+  <text x="330" y="175" font-size="11" fill="currentColor" opacity="0.7">0.85s→2格 · 0.31s→1格（最近格四舍五入）</text>
+
+  <!-- ② 可表示集合 -->
+  <rect x="16" y="222" width="648" height="110" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="222" width="648" height="110" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="246" font-size="13" font-weight="700" fill="currentColor">② 单个音符能「吃下」的格数</text>
+
+  <g stroke="var(--viz-series-2,#16a34a)" fill="var(--viz-series-2,#16a34a)" fill-opacity="0.13">
+    <rect x="32" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="118" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="204" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="290" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="376" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+    <rect x="462" y="258" width="74" height="34" rx="7" stroke-opacity="0.8"/>
+  </g>
+  <g font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">
+    <text x="69" y="280">1</text><text x="155" y="280">2</text><text x="241" y="280">3</text>
+    <text x="327" y="280">4</text><text x="413" y="280">6</text><text x="499" y="280">8</text>
+  </g>
+  <g font-size="9" fill="currentColor" opacity="0.55" text-anchor="middle">
+    <text x="241" y="288">附点=3/2格</text><text x="413" y="288">附点=6格</text>
+  </g>
+
+  <rect x="548" y="258" width="98" height="34" rx="7" fill="var(--viz-series-5,#ef4444)" fill-opacity="0.13" stroke="var(--viz-series-5,#ef4444)" stroke-opacity="0.8"/>
+  <text x="597" y="280" font-size="13" font-weight="700" fill="var(--viz-series-5,#ef4444)" text-anchor="middle">5 ✗</text>
+
+  <text x="32" y="318" font-size="11" fill="currentColor" opacity="0.75">音符只能整格或「×1.5 附点」——1、2、3、4、6、8 都行，5 写不成一个音符（d5 不是合法记谱，排谱器直接拒绝）。</text>
+
+  <!-- ③ 拆 tie -->
+  <rect x="16" y="344" width="648" height="162" rx="10" fill="currentColor" opacity="0.045"/>
+  <rect x="16" y="344" width="648" height="162" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="32" y="366" font-size="13" font-weight="700" fill="currentColor">③ 5 格怎么办：拆成 tie（连线）</text>
+
+  <rect x="80" y="392" width="140" height="34" rx="4" fill="var(--viz-series-1,#3b82f6)"/>
+  <rect x="220" y="392" width="35" height="34" rx="4" fill="var(--viz-series-1,#3b82f6)" fill-opacity="0.55"/>
+  <g font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="150" y="413">4格</text><text x="237" y="413">1格</text>
+  </g>
+  <path d="M150 388 Q193 374 237 388" fill="none" stroke="var(--viz-series-3,#f59e0b)" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="280" y="404" font-size="12" fill="currentColor">总时值 = 5 格，分毫不差</text>
+  <text x="280" y="422" font-size="11" fill="currentColor" opacity="0.65">演奏上仍是同一个音（不断开）</text>
+
+  <rect x="280" y="436" width="350" height="46" rx="8" fill="currentColor" opacity="0.06" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="296" y="456" font-size="15" font-weight="700" fill="var(--viz-series-3,#f59e0b)" style="font-family:ui-monospace,Consolas,monospace">d4-d</text>
+  <text x="296" y="473" font-size="10" fill="currentColor" opacity="0.65">L:1/8 下的标准写法：长段在前（4+1），弧线即 tie</text>
+
+  <text x="80" y="448" font-size="10" fill="currentColor" opacity="0.6" text-anchor="middle">拆法规则</text>
+  <text x="80" y="464" font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">长段在前</text>
+  <text x="80" y="478" font-size="10" fill="currentColor" opacity="0.6" text-anchor="middle">短段收尾</text>
+
+  <!-- 底部结论 -->
+  <text x="20" y="534" font-size="13" font-weight="700" fill="currentColor">实测秒 → 整数格 → 写不出的拆 tie：谱面干净，总长零误差。</text>
+  <text x="20" y="554" font-size="11" fill="currentColor" opacity="0.6">附带保险：量化逐音单调推进（后音不早于前音落格），防止两音挤进同一格造成时值溢出——rec18 修 BAR 碰撞时加的约束。</text>
+</svg>
