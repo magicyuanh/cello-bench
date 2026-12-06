@@ -37,7 +37,7 @@ python -m uvicorn server:app --host 127.0.0.1 --port 8899
 - `tasks/` 每任务一目录：audio.wav / melody_instrumental.lab / result.json / task.json
 - 外部资产只读引用，不迁移 SheetSage2 目录
 
-> 注：`tools/`（abcm2ps 8.14.18 / abc2xml v269 / MuseScore 4.7.7 便携版 / cloudflared）与 `tasks/`（演奏者录音）不随本仓库分发，按上方版本号自行获取；隐蔽前缀真值放本地 `secret.txt`（模板见 `secret.txt.example`）。
+> 注：`tools/`（abcm2ps 8.14.18 / abc2xml v269 / MuseScore 4.7.7 / cloudflared）与 `tasks/`（演奏者录音）不随本仓库分发——每项是什么、去哪下载、放哪个路径，见 **[SETUP_TOOLS.md](SETUP_TOOLS.md)**；隐蔽前缀真值放本地 `secret.txt`（模板见 `secret.txt.example`）。
 
 ## 安装
 
