@@ -8,13 +8,13 @@ TASKS_DIR = ROOT / "tasks"
 WEB_DIR = ROOT / "web"
 TASKS_DIR.mkdir(exist_ok=True)
 
-# SheetSage2（只读调用）
-SHEETSAGE_DIR = Path(r"D:\Models\SheetSage2")
+# SheetSage2（只读调用）。环境变量 CELLO_SHEETSAGE_HOME 可覆盖。
+SHEETSAGE_DIR = Path(os.environ.get("CELLO_SHEETSAGE_HOME", r"D:\Models\SheetSage2"))
 SHEETSAGE_PY = SHEETSAGE_DIR / ".venv" / "Scripts" / "python.exe"
 SHEETSAGE_RUNNER = ROOT / "pipeline" / "sheetsage_run.py"
 
-# 验证环境 = 系统 Python312（librosa 1.0.0 全套）
-VERIFY_PY = Path(r"C:\Program Files\Python312\python.exe")
+# 验证环境 = 系统 Python312（librosa 1.0.0 全套）。环境变量 CELLO_PY 可覆盖。
+VERIFY_PY = Path(os.environ.get("CELLO_PY", r"C:\Program Files\Python312\python.exe"))
 
 # 排谱工具（只读调用）
 ABCM2PS_EXE = ROOT / "tools" / "abcm2ps" / "abcm2ps-8.14.18" / "abcm2ps.exe"

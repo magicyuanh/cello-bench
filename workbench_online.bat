@@ -5,7 +5,10 @@ rem After Named Tunnel migration (birthday), replace the last tunnel command wit
 rem   tools\cloudflared\cloudflared.exe tunnel run cello-workbench
 cd /d %~dp0
 
-start "cello-workbench-8899" /min "C:\Program Files\Python312\python.exe" -m uvicorn server:app --host 127.0.0.1 --port 8899
+rem Interpreter for the verify chain: set CELLO_PY to override.
+if not defined CELLO_PY set "CELLO_PY=C:\Program Files\Python312\python.exe"
+
+start "cello-workbench-8899" /min "%CELLO_PY%" -m uvicorn server:app --host 127.0.0.1 --port 8899
 echo Workbench server starting on 127.0.0.1:8899 ...
 echo Starting cloudflared quick tunnel (public URL will be printed below) ...
 tools\cloudflared\cloudflared.exe tunnel --url http://127.0.0.1:8899 --no-autoupdate

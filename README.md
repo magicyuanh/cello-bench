@@ -51,6 +51,15 @@ pip install -r requirements-gpu.txt
 
 隐蔽前缀：复制 `secret.txt.example` 为 `secret.txt`，填入你自己的随机串。
 
+机器相关路径均可用环境变量覆盖（不设则用脚本内默认值）：
+
+| 环境变量 | 作用 | 默认值 |
+|---|---|---|
+| `CELLO_PY` | 验证链解释器（装好 requirements.txt 的那个） | `C:\Program Files\Python312\python.exe` |
+| `CELLO_SHEETSAGE_HOME` | SheetSage2 模型目录（含自带 GPU venv） | `D:\Models\SheetSage2` |
+| `CELLO_MERT_HOME` | MERT-v2-FullSong 父模型目录 | `D:\Models\MERT-v2-FullSong` |
+| `CELLO_SECRET_PATH` | 隐蔽前缀（优先于 secret.txt） | 无（secret.txt / dev） |
+
 ## 回归真值
 
 26 秒样例（25.88s，lab 27 音 → 终稿 28 音）：八度修正成立，无漏检；终稿比 lab 多一个 G2 = 音 #5 尾部滑音人工拆分（工作台以下钻轨迹给出证据）。真实演奏普遍偏 sharp（+37~70 音分），近似判定属正常现象。对应文件见 `samples/`。
