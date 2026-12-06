@@ -1,7 +1,7 @@
-"""rec15 验证: 全曲逐帧 pyin 轨迹 + 逐音区间对表"""
+"""9 秒干录样例验证: 全曲逐帧 pyin 轨迹 + 逐音区间对表"""
 import numpy as np, librosa
 
-WAV = sys.argv[1] if len(sys.argv) > 1 else 'rec15.wav'  # 输入路径由命令行给出
+WAV = sys.argv[1] if len(sys.argv) > 1 else 'dry_gm_118bpm_9s.wav'  # 输入路径由命令行给出
 y, sr = librosa.load(WAV, sr=22050, mono=True)
 hop = 128
 f0, voiced, vprob = librosa.pyin(

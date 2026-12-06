@@ -60,17 +60,17 @@
 
 - 数据源：`melody_instrumental.lab`（每行：起始秒 / 结束秒 / MIDI 音高号）
 - 转换：`音名 = pitch % 12 → C/D/Eb/...`，八度 = `pitch // 12 - 1`；时值按 BPM 折算拍数
-- 脚本：本仓库 [`scripts/rec18/notes_to_letters.py`](scripts/rec18/notes_to_letters.py)（任意转录结果可复用）
+- 脚本：本仓库 [`scripts/dry_26s/notes_to_letters.py`](scripts/dry_26s/notes_to_letters.py)（任意转录结果可复用）
 - 记谱约定：`'` 表高八度，`—` 表延长拍，`|` 为小节线
 
 ### ③ pyin 逐音验证（灵魂步骤，跳过必出错）
 
-| 工具（本仓库 [`scripts/rec18/`](scripts/rec18/)） | 用途 |
+| 工具（本仓库 [`scripts/dry_26s/`](scripts/dry_26s/)） | 用途 |
 |---|---|
 | `verify_all_notes.py` | **逐音符区间**取 pyin 中位基频，与字母谱一一对表（终检标准动作，仅限独奏干录） |
 | `final_verdict_pyin.py` | 整曲取证：调性 / 最高音 / 落音 / 音域 |
 | `check_f0.py` | 单音自相关 F0 + FFT 频谱铁证（基频 vs 谐波判定） |
-| **[`scripts/video1/vibrato_fingerprint.py`](scripts/video1/vibrato_fingerprint.py)** | **颤音指纹判别（复调音频专用）**：瞬时频率 FM 分析区分"演奏旋律"与"伴奏/谐波" |
+| **[`scripts/accomp_37s/vibrato_fingerprint.py`](scripts/accomp_37s/vibrato_fingerprint.py)** | **颤音指纹判别（复调音频专用）**：瞬时频率 FM 分析区分"演奏旋律"与"伴奏/谐波" |
 
 **环境**：任意装好 `pip install -r requirements.txt` 的 Python ≥3.10。**pyin 必须 `fmin=C2, fmax=A5` 全音域**——fmax 封顶会产生整八度伪影（见第四节教训 2）。**librosa 直读 m4a 会失败，先 `ffmpeg -i 输入.m4a -ar 22050 -ac 1 输出.wav` 转 wav 再分析**。
 
@@ -198,7 +198,7 @@ G2 ————————————   ← 长音，全曲最强处（模型�
 |---|---|
 | SheetSage2 模型（含 GPU 推理代码与 LoRA 适配器，加载时自动合并） | https://huggingface.co/m-a-p/SheetSage2 （CC BY-NC 4.0，需申请访问；本地目录经环境变量 `CELLO_SHEETSAGE_HOME` 指定） |
 | MERT-v2-FullSong 父模型 | https://huggingface.co/m-a-p/MERT-v2-FullSong （本地路径经 `CELLO_MERT_HOME` 指定） |
-| 验证/转换/拼接脚本族（rec18 组 5 个 · rec15 · video1 复调组 6 个） | 本仓库 `scripts/`（归档性研究脚本，内含作者本机路径，复现时按方法论自行改写） |
+| 验证/转换/拼接脚本族（26s 干录组 5 个 · 9s 干录 · 37s 复调组 6 个） | 本仓库 `scripts/`（归档性研究脚本，复现时按方法论自行改写） |
 | rec18 终稿标注 + 字母谱 | 本仓库 `samples/dry_gm_82bpm_26s.lab` / `.abc` |
 | rec18 / rec15 样例录音（演奏者授权公开） | 本仓库 `samples/` |
 | librosa 验证环境 | 任意 Python 3.12+，`pip install -r requirements.txt` |

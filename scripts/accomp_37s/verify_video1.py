@@ -1,4 +1,4 @@
-# 逐音验证 video1 成品转录结果（铁律：全音域 pyin + 能量对照 + MIDI 号比较）
+# 逐音验证 37s 带伴奏成品转录结果（铁律：全音域 pyin + 能量对照 + MIDI 号比较）
 import numpy as np, librosa
 
 WAV = sys.argv[1] if len(sys.argv) > 1 else 'audio.wav'  # 输入路径由命令行给出

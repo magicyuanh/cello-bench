@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""用 librosa pyin(全音域 C2-A5) 对 rec18 做最终八度裁决 + 独立重转写。
+"""用 librosa pyin(全音域 C2-A5) 对 26 秒干录样例做最终八度裁决 + 独立重转写。
 对照: SheetSage2 判 D6(终音) / 老脚本 A4 封顶判 D4(终音) / 手搓自相关判 D5。
 """
 import os
