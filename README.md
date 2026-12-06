@@ -4,11 +4,13 @@
 
 ## 启动
 
-双击桌面 `大提琴工作台.bat`，或手动：
+双击 `workbench.bat`（Windows），或在仓库目录手动：
 
 ```
-"C:\Program Files\Python312\python.exe" -m uvicorn server:app --host 127.0.0.1 --port 8899 --app-dir D:\github\OpenMontage\projects\cello_bench
+python -m uvicorn server:app --host 127.0.0.1 --port 8899
 ```
+
+`python` 需是装好依赖的那个解释器；不是的话改 `workbench.bat` 顶部的 `PY` 变量或直接写完整路径。
 
 浏览器打开 http://127.0.0.1:8899
 
