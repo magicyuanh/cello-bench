@@ -31,9 +31,9 @@ python -m uvicorn server:app --host 127.0.0.1 --port 8899
 
 ## 结构
 
-- `server.py` FastAPI（Python312，端口 8899）
-- `pipeline/sheetsage_run.py` 由 `D:\Models\SheetSage2\.venv` 执行（GPU 转录）
-- `pipeline/letters.py | verify.py | vibrato.py` 验证链（Python312 本体）
+- `server.py` FastAPI（Python 3.12+，端口 8899）
+- `pipeline/sheetsage_run.py` GPU 转录，由独立 GPU venv 执行；模型与 venv 路径写在脚本内，换机器需对应修改
+- `pipeline/letters.py | verify.py | vibrato.py` 验证链（验证环境解释器，路径在 `config.py` 的 `VERIFY_PY`）
 - `tasks/` 每任务一目录：audio.wav / melody_instrumental.lab / result.json / task.json
 - 外部资产只读引用，不迁移 SheetSage2 目录
 
@@ -53,7 +53,7 @@ pip install -r requirements-gpu.txt
 
 ## 回归真值
 
-rec18（25.88s，27 音）：八度修正成立，无漏检；终稿比 lab 多一个 G2 = 音 #5 尾部滑音人工拆分（工作台以下钻轨迹给出证据）。真实演奏普遍偏 sharp（+37~70 音分），近似判定属正常现象。
+26 秒样例（25.88s，lab 27 音 → 终稿 28 音）：八度修正成立，无漏检；终稿比 lab 多一个 G2 = 音 #5 尾部滑音人工拆分（工作台以下钻轨迹给出证据）。真实演奏普遍偏 sharp（+37~70 音分），近似判定属正常现象。对应文件见 `samples/`。
 
 ## 样例音频（samples/）
 
