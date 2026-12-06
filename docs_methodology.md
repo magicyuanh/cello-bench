@@ -197,11 +197,10 @@ G2 ————————————   ← 长音，全曲最强处（模型�
 
 | 资产 | 位置 |
 |---|---|
-| SheetSage2 模型 + venv + run_test.py | `D:\Models\SheetSage2\` |
-| MERT-v2-FullSong 父模型 | `D:\Models\MERT-v2-FullSong\` |
-| 全部验证/转换/拼接脚本 + rec18 终审产物 | `D:\Models\SheetSage2\output_rec18\` |
-| rec15 终审产物 + verify_rec15.py | `D:\Models\SheetSage2\output_rec15\`（含转出的 rec15.wav——librosa 分析请用 wav 副本） |
-| video1 终审产物 + 复调验证脚本族 | `D:\Models\SheetSage2\output_video1\`：`vibrato_fingerprint.py`（颤音指纹，复调专用）· `verify_video1.py` · `octave_compare.py`（窄带能量对表，复调下失真仅作参考）· `melody_band_verify.py`（限制音域 pyin，复调下失真仅作参考）· `spectrum_check.py` · `score_final.abc`（终审谱） |
-| librosa 验证环境 | `C:\Users\Administrator\.workbuddy\binaries\python\envs\default\`（备用 `D:\Models\index-tts\.venv`；速查《librosa速查手册_2026-10-31.md》） |
-| 源录音 rec18.wav | `D:\github\OpenMontage\projects\cello-bamboo-master-local\` |
-| 源录音 rec15 / 源视频 1.mp4 | 本机桌面个人目录（不入库） |
+| SheetSage2 模型（含 GPU 推理代码与 LoRA 适配器，加载时自动合并） | https://huggingface.co/m-a-p/SheetSage2 （CC BY-NC 4.0，需申请访问；本地目录经环境变量 `CELLO_SHEETSAGE_HOME` 指定） |
+| MERT-v2-FullSong 父模型 | https://huggingface.co/m-a-p/MERT-v2-FullSong （本地路径经 `CELLO_MERT_HOME` 指定） |
+| 验证/转换/拼接脚本族（rec18 组 5 个 · rec15 · video1 复调组 6 个） | 本仓库 `scripts/`（归档性研究脚本，内含作者本机路径，复现时按方法论自行改写） |
+| rec18 终稿标注 + 字母谱 | 本仓库 `samples/dry_gm_82bpm_26s.lab` / `.abc` |
+| rec18 / rec15 样例录音（演奏者授权公开） | 本仓库 `samples/` |
+| librosa 验证环境 | 任意 Python 3.12+，`pip install -r requirements.txt` |
+| 源视频 1.mp4 | 演奏者私人素材，不分发 |

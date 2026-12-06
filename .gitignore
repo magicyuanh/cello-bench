@@ -12,3 +12,6 @@ __pycache__/
 
 # 隐蔽路径真值（本机私有）
 secret.txt
+
+# WeChat article working copy (kept local only)
+wechat_article/
