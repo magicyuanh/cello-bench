@@ -39,6 +39,31 @@ python -m uvicorn server:app --host 127.0.0.1 --port 8899
 
 > 注：`tools/`（abcm2ps 8.14.18 / abc2xml v269 / MuseScore 4.7.7 / cloudflared）与 `tasks/`（演奏者录音）不随本仓库分发——每项是什么、去哪下载、放哪个路径，见 **[SETUP_TOOLS.md](SETUP_TOOLS.md)**；隐蔽前缀真值放本地 `secret.txt`（模板见 `secret.txt.example`）。
 
+## 架构
+
+```mermaid
+flowchart LR
+    UI["浏览器 Web UI"] -->|"HTTP :8899"| SRV["server.py · FastAPI 任务编排"]
+    SRV -->|"音频（归一化 22050Hz 单声道）"| GPU["sheetsage_run.py · GPU 转录<br>（独立 venv，Py3.11 + torch）<br>SheetSage2 = MERT-v2-FullSong + LoRA<br>bf16 · cuda:0"]
+    GPU -->|".lab 转写标注"| VER["验证链（验证环境，Py3.12）<br>letters.py · verify.py · vibrato.py"]
+    VER -->|"result.json：字母谱 / 逐音验证表<br>/ RMS 能量图 / 争议音逐帧轨迹"| SRV
+    VER --> ABC["abc.py：lab → ABC"]
+    ABC --> SCORE["abcm2ps → SVG<br>abc2xml → MuseScore → PDF"]
+    SRV <--> T[("tasks/<br>每任务一目录")]
+```
+
+两个 Python 环境严格分离：**GPU venv** 只装 torch/transformers（无 librosa），只跑转录；**验证环境** 装 librosa/NumPy/FastAPI，跑服务与验证链。互不污染，接口只有 `.lab` 文件与命令行。
+
+## 硬件条件
+
+| 组件 | 要求 | 实测参考 |
+|---|---|---|
+| GPU 转录 | 任意 CUDA GPU，bf16 推理，显存 ≥ 4G | 26s 音频转录 1.8s，峰值显存 2.08G |
+| Web 服务 + 验证链 | 纯 CPU，无特殊要求 | — |
+| 磁盘 | 模型约 9G：SheetSage2 目录约 6.8G（含自带 GPU venv），MERT-v2-FullSong 约 2.4G | — |
+
+没有独显也能用：上传现成 `.lab` 跳过 GPU 转录，全链只走 CPU。
+
 ## 安装
 
 ```bash
