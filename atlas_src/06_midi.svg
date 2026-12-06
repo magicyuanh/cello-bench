@@ -36,6 +36,6 @@
   <circle cx="296" cy="289" r="18" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
   <text x="296" y="289" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">70</text>
   <text x="340" y="260" dominant-baseline="central" font-size="12" font-weight="500" fill="#633806">69 vs 70：差 1 半音 → 判「近似」</text>
-  <text x="340" y="282" dominant-baseline="central" font-size="12" fill="#444441">rec18 真实案例：按弦略偏高，量化判定带 0.6–1 半音</text>
+  <text x="340" y="282" dominant-baseline="central" font-size="12" fill="#444441">26s 案 真实案例：按弦略偏高，量化判定带 0.6–1 半音</text>
   <text x="40" y="322" dominant-baseline="central" font-size="12" fill="#444441">为什么必须用整数：字符串比较会被 A♯/B♭ 写法骗（音同字不同）；浮点比较会被 465.9/466.2 误差骗；整数没有歧义</text>
 </svg>

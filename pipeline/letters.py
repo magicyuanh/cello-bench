@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """melody_instrumental.lab → 字母谱。
-记谱约定（与 rec18 终稿一致）：chromatic 音名表（Eb/Ab/Bb），'—' 延长一拍，'|' 小节线。
+记谱约定（与 26s 案 终稿一致）：chromatic 音名表（Eb/Ab/Bb），'—' 延长一拍，'|' 小节线。
 """
 from pathlib import Path
 

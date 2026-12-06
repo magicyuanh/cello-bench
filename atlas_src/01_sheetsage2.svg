@@ -89,7 +89,7 @@
   <text x="458" y="444" font-size="10" fill="currentColor" style="font-family:ui-monospace,Consolas,monospace">2.26  2.50  55   G2</text>
   <text x="458" y="468" font-size="9" fill="currentColor" opacity="0.65">lab 文件：每行 = 起音 止音 MIDI号</text>
 
-  <text x="32" y="522" font-size="10" fill="currentColor" opacity="0.7">rec18 实测：26s 录音 GPU 约 26s 出 lab；纯 4 核 CPU 约 1–2 分钟；bf16 半精度加载。</text>
+  <text x="32" y="522" font-size="10" fill="currentColor" opacity="0.7">26s 案 实测：26s 录音 GPU 约 26s 出 lab；纯 4 核 CPU 约 1–2 分钟；bf16 半精度加载。</text>
 
   <!-- 底部结论 -->
   <text x="20" y="552" font-size="12" font-weight="700" fill="currentColor">冻结的「音乐理解底座」负责听懂，219MB 适配器负责听写——这就是 2.4GB+219MB 的分工。</text>

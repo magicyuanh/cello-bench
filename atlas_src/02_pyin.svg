@@ -6,7 +6,7 @@
   <path d="M40 95 c20 -26 40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0" fill="none" stroke="#5F5E5A" stroke-width="1"/>
   <path d="M80 60 V130" stroke="#185FA5" stroke-width="0.5" stroke-dasharray="3 3"/>
   <path d="M500 60 V130" stroke="#185FA5" stroke-width="0.5" stroke-dasharray="3 3"/>
-  <text x="290" y="140" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#0C447C">一个音符（如 rec18 的音#5）</text>
+  <text x="290" y="140" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#0C447C">一个音符（如 26s 案 的音#5）</text>
   <path d="M92 190 L356 190 L380 200 L404 212 L428 222 L452 228 L476 230" fill="none" stroke="#185FA5" stroke-width="1.5"/>
   <circle cx="92" cy="190" r="4" fill="#185FA5"/><circle cx="116" cy="190" r="4" fill="#185FA5"/><circle cx="140" cy="190" r="4" fill="#185FA5"/><circle cx="164" cy="190" r="4" fill="#185FA5"/><circle cx="188" cy="190" r="4" fill="#185FA5"/><circle cx="212" cy="190" r="4" fill="#185FA5"/><circle cx="236" cy="190" r="4" fill="#185FA5"/><circle cx="260" cy="190" r="4" fill="#185FA5"/><circle cx="284" cy="190" r="4" fill="#185FA5"/><circle cx="308" cy="190" r="4" fill="#185FA5"/><circle cx="332" cy="190" r="4" fill="#185FA5"/><circle cx="356" cy="190" r="4" fill="#185FA5"/>
   <circle cx="380" cy="200" r="4" fill="#185FA5"/><circle cx="404" cy="212" r="4" fill="#185FA5"/><circle cx="428" cy="222" r="4" fill="#185FA5"/><circle cx="452" cy="228" r="4" fill="#185FA5"/><circle cx="476" cy="230" r="4" fill="#185FA5"/>

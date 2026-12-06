@@ -83,7 +83,7 @@
           <option value="solo">独奏干录（pyin 路）</option>
           <option value="accompanied">带伴奏（颤音指纹路）</option>
         </select></div>
-      <div style="max-width:110px"><label><span class="term" data-tip="调号决定哪些音天然升/降半音，写谱更干净。rec18 这类曲子是 G 小调，不知道就保持默认">调号</span></label>
+      <div style="max-width:110px"><label><span class="term" data-tip="调号决定哪些音天然升/降半音，写谱更干净。样例曲是 G 小调，不知道就保持默认">调号</span></label>
         <select id="key" style="width:100%">
           <option value="Gm">Gm</option><option value="Cm">Cm</option><option value="Dm">Dm</option><option value="Am">Am</option>
           <option value="C">C</option><option value="G">G</option><option value="D">D</option><option value="F">F</option><option value="Bb">Bb</option>
@@ -91,7 +91,7 @@
       <div style="max-width:110px"><label><span class="term" data-tip="每分钟的拍数，数字越大节奏越快。不知道就保持默认 82，之后可改">BPM</span></label><input type="number" id="bpm" value="82" step="0.5" style="width:100%"></div>
     </div>
     <div class="row" style="margin-top:10px">
-      <div style="flex:2"><label>标题（可选）</label><input type="text" id="title" placeholder="如 rec18 现场录音" style="width:100%"></div>
+      <div style="flex:2"><label>标题（可选）</label><input type="text" id="title" placeholder="如 现场录音" style="width:100%"></div>
       <div style="flex:0"><label style="visibility:hidden">.</label>
         <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px;margin:0">
           <input type="checkbox" id="oct" checked><span class="term" data-tip="AI 对大提琴低音区常「记高一整个八度」（实测每次都犯）。勾选后程序自动把结果降回来。只有干录需要">干录降八度修正</span></label></div>

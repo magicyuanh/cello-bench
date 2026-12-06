@@ -20,7 +20,7 @@ def _seg_f0(times, f0, s, e):
 
 
 def _stable_f0(vals):
-    """稳定段判定：中位数会被音尾滑音劫持（rec15/rec18 实测）。
+    """稳定段判定：中位数会被音尾滑音劫持（9s 案/26s 案 实测）。
     把帧级 MIDI 值按半音聚类取最大簇，簇内取中位 → 稳定音高。"""
     if len(vals) == 0:
         return None, False
@@ -58,7 +58,7 @@ def _energy_svg(y, sr, notes, width=680, height=120):
 
 
 def _missing_notes(y, sr, notes):
-    """能量高却无音符覆盖的区段 = 疑似漏检（rec15 教训）。0.25s 步进。"""
+    """能量高却无音符覆盖的区段 = 疑似漏检（9s 案 教训）。0.25s 步进。"""
     hop = int(0.25 * sr)
     bins = []
     for i in range(0, len(y) - hop, hop):

@@ -19,10 +19,10 @@
   <rect x="96" y="80" width="24" height="46" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
   <text x="40" y="182" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" fill="#633806">A♯4 = B♭4：同一颗键、一个频率（466 Hz）、两个合法名字</text>
   <rect x="40" y="208" width="600" height="30" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
-  <text x="56" y="223" dominant-baseline="central" font-size="12" fill="#27500A">rec18 的 B♭2：Gm 调号自带降 B → 拼写 B♭，谱面干净无临时记号 ✔</text>
+  <text x="56" y="223" dominant-baseline="central" font-size="12" fill="#27500A">26s 案 的 B♭2：Gm 调号自带降 B → 拼写 B♭，谱面干净无临时记号 ✔</text>
   <rect x="40" y="244" width="600" height="30" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
-  <text x="56" y="259" dominant-baseline="central" font-size="12" fill="#27500A">rec18 的 F♯2：不在自然音阶，但它是导音（半音引入主音 G）→ 写 F♯ 不写 G♭ ✔</text>
+  <text x="56" y="259" dominant-baseline="central" font-size="12" fill="#27500A">26s 案 的 F♯2：不在自然音阶，但它是导音（半音引入主音 G）→ 写 F♯ 不写 G♭ ✔</text>
   <rect x="40" y="280" width="600" height="30" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
-  <text x="56" y="295" dominant-baseline="central" font-size="12" fill="#791F1F">反例：误拼成 A♭ → Gm 里没这个音，解析被还原成 A → 直接变成错音（rec18 早期真踩过）</text>
+  <text x="56" y="295" dominant-baseline="central" font-size="12" fill="#791F1F">反例：误拼成 A♭ → Gm 里没这个音，解析被还原成 A → 直接变成错音（26s 案 早期真踩过）</text>
   <text x="40" y="330" dominant-baseline="central" font-size="12" fill="#444441">规则：调号音阶内的音按调号拼写；音阶外的经过音按导音/就近半音拼写——同一颗音只有一个正确名字</text>
 </svg>

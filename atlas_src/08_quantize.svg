@@ -7,7 +7,7 @@
 
   <!-- 标题 -->
   <text x="20" y="28" font-size="17" font-weight="700" fill="currentColor">整数格量化 + 不可表示时值拆 tie</text>
-  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/abc.py · rec18 实例（BPM 82，L:1/8）</text>
+  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/abc.py · 26s 案 实例（BPM 82，L:1/8）</text>
 
   <!-- ① 实测时间 → 咬到网格 -->
   <rect x="16" y="60" width="648" height="150" rx="10" fill="currentColor" opacity="0.045"/>
@@ -105,5 +105,5 @@
 
   <!-- 底部结论 -->
   <text x="20" y="534" font-size="13" font-weight="700" fill="currentColor">实测秒 → 整数格 → 写不出的拆 tie：谱面干净，总长零误差。</text>
-  <text x="20" y="554" font-size="11" fill="currentColor" opacity="0.6">附带保险：量化逐音单调推进（后音不早于前音落格），防止两音挤进同一格造成时值溢出——rec18 修 BAR 碰撞时加的约束。</text>
+  <text x="20" y="554" font-size="11" fill="currentColor" opacity="0.6">附带保险：量化逐音单调推进（后音不早于前音落格），防止两音挤进同一格造成时值溢出——26s 案 修 BAR 碰撞时加的约束。</text>
 </svg>

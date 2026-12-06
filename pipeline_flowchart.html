@@ -130,7 +130,7 @@
     <div class="node accent-tr">
       <b>神经转录：录音 → lab</b>
       <div class="d">MERT-v2 底座 24 层 <b>冻结 2.4GB</b> ＋ LoRA r=64 旁路 + 解码器 6 层（词表 31678）<b>可训练 219MB</b> · 25 帧/秒 · 自回归生成「起音｜音高｜止音」事件</div>
-      <div class="d">输出 <code>lab</code>：每行 = 起音 止音 MIDI号 · rec18 实测 26s 录音 GPU 26s / 4核CPU 1–2 分钟</div>
+      <div class="d">输出 <code>lab</code>：每行 = 起音 止音 MIDI号 · 26s 案 实测 26s 录音 GPU 26s / 4核CPU 1–2 分钟</div>
     </div>
     <div class="down"></div>
     <div class="node accent-tr">
@@ -153,12 +153,12 @@
     <div class="down"></div>
     <div class="node accent-vf">
       <b>逐音判定</b>
-      <div class="d">MIDI 整数比较（等音异名零歧义）→ <b>OK / 近似（±1 半音）/ 不一致</b> · rec18 终态 27 OK + 1 近似 + 0 不一致</div>
+      <div class="d">MIDI 整数比较（等音异名零歧义）→ <b>OK / 近似（±1 半音）/ 不一致</b> · 26s 案 终态 27 OK + 1 近似 + 0 不一致</div>
     </div>
     <div class="down"></div>
     <div class="node" style="border-style:dashed; border-color:var(--muted);">
       <b>不一致 = 人工拆分候选点</b>
-      <div class="d">人工听审 → 修 <code>provided.lab</code> → 重跑（自动跳过转录）· 实例：rec18 音#5 按逐帧轨迹在 <code>2.26s</code> 拆出被滑音吞掉的 G2</div>
+      <div class="d">人工听审 → 修 <code>provided.lab</code> → 重跑（自动跳过转录）· 实例：26s 案 音#5 按逐帧轨迹在 <code>2.26s</code> 拆出被滑音吞掉的 G2</div>
     </div>
   </div>
 

@@ -308,13 +308,13 @@
   <g class="node c-amber" data-t="5.45">
     <rect x="40" y="594" width="600" height="56" rx="10"/>
     <text class="t1" x="340" y="615" text-anchor="middle" dominant-baseline="central">逐音判定：OK / 近似 / 不一致</text>
-    <text class="t2" x="340" y="635" text-anchor="middle" dominant-baseline="central">MIDI 整数比较，等音异名零歧义 · rec18 终态 27 OK + 1 近似 + 0 不一致</text>
+    <text class="t2" x="340" y="635" text-anchor="middle" dominant-baseline="central">MIDI 整数比较，等音异名零歧义 · 26s 案 终态 27 OK + 1 近似 + 0 不一致</text>
   </g>
   <line data-t="5.8" class="arr" x1="340" y1="652" x2="340" y2="674"/>
   <g class="node c-gray" data-t="5.9">
     <rect x="40" y="676" width="600" height="56" rx="10"/>
     <text class="t1" x="340" y="697" text-anchor="middle" dominant-baseline="central">不一致 = 人工拆分候选点（唯一回流环）</text>
-    <text class="t2" x="340" y="717" text-anchor="middle" dominant-baseline="central">人工听审 → 修 provided.lab → 重跑（跳过转录）· rec18 音#5 在 2.26s 拆出 G2</text>
+    <text class="t2" x="340" y="717" text-anchor="middle" dominant-baseline="central">人工听审 → 修 provided.lab → 重跑（跳过转录）· 26s 案 音#5 在 2.26s 拆出 G2</text>
   </g>
   <line data-t="6.2" class="arr" x1="340" y1="734" x2="340" y2="758"/>
 
@@ -512,7 +512,7 @@
   <text x="458" y="444" font-size="10" fill="currentColor" style="font-family:ui-monospace,Consolas,monospace">2.26  2.50  55   G2</text>
   <text x="458" y="468" font-size="9" fill="currentColor" opacity="0.65">lab 文件：每行 = 起音 止音 MIDI号</text>
 
-  <text x="32" y="522" font-size="10" fill="currentColor" opacity="0.7">rec18 实测：26s 录音 GPU 约 26s 出 lab；纯 4 核 CPU 约 1–2 分钟；bf16 半精度加载。</text>
+  <text x="32" y="522" font-size="10" fill="currentColor" opacity="0.7">26s 案 实测：26s 录音 GPU 约 26s 出 lab；纯 4 核 CPU 约 1–2 分钟；bf16 半精度加载。</text>
 
   <!-- 底部结论 -->
   <text x="20" y="552" font-size="12" font-weight="700" fill="currentColor">冻结的「音乐理解底座」负责听懂，219MB 适配器负责听写——这就是 2.4GB+219MB 的分工。</text>
@@ -544,7 +544,7 @@
   <path d="M40 95 c20 -26 40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0 s40 -26 60 0 s40 26 60 0" fill="none" stroke="#5F5E5A" stroke-width="1"/>
   <path d="M80 60 V130" stroke="#185FA5" stroke-width="0.5" stroke-dasharray="3 3"/>
   <path d="M500 60 V130" stroke="#185FA5" stroke-width="0.5" stroke-dasharray="3 3"/>
-  <text x="290" y="140" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#0C447C">一个音符（如 rec18 的音#5）</text>
+  <text x="290" y="140" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#0C447C">一个音符（如 26s 案 的音#5）</text>
   <path d="M92 190 L356 190 L380 200 L404 212 L428 222 L452 228 L476 230" fill="none" stroke="#185FA5" stroke-width="1.5"/>
   <circle cx="92" cy="190" r="4" fill="#185FA5"/><circle cx="116" cy="190" r="4" fill="#185FA5"/><circle cx="140" cy="190" r="4" fill="#185FA5"/><circle cx="164" cy="190" r="4" fill="#185FA5"/><circle cx="188" cy="190" r="4" fill="#185FA5"/><circle cx="212" cy="190" r="4" fill="#185FA5"/><circle cx="236" cy="190" r="4" fill="#185FA5"/><circle cx="260" cy="190" r="4" fill="#185FA5"/><circle cx="284" cy="190" r="4" fill="#185FA5"/><circle cx="308" cy="190" r="4" fill="#185FA5"/><circle cx="332" cy="190" r="4" fill="#185FA5"/><circle cx="356" cy="190" r="4" fill="#185FA5"/>
   <circle cx="380" cy="200" r="4" fill="#185FA5"/><circle cx="404" cy="212" r="4" fill="#185FA5"/><circle cx="428" cy="222" r="4" fill="#185FA5"/><circle cx="452" cy="228" r="4" fill="#185FA5"/><circle cx="476" cy="230" r="4" fill="#185FA5"/>
@@ -596,13 +596,13 @@
   <text x="352" y="220" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#791F1F">簇2：滑音尾巴 → 丢弃，不参与判定</text>
   <text x="40" y="256" dominant-baseline="central" font-size="12" fill="#444441">规则：按音高邻近度把帧分组 → 选「帧数最多、散布最小」的簇 → 簇内中位数 = 判定音</text>
   <text x="40" y="282" dominant-baseline="central" font-size="12" fill="#444441">没有聚类时：滑音帧一多，全体中位数会滑进两簇之间的空档——判定出一个录音里根本不存在的音</text>
-  <text x="40" y="308" dominant-baseline="central" font-size="12" fill="#444441">被丢弃簇和选中簇纠缠的音，常被判「不一致」——这正是人工拆分候选点，rec18 补 G2 就靠这条轨迹定位</text>
+  <text x="40" y="308" dominant-baseline="central" font-size="12" fill="#444441">被丢弃簇和选中簇纠缠的音，常被判「不一致」——这正是人工拆分候选点，26s 案 补 G2 就靠这条轨迹定位</text>
 </svg></div></figure>
     <ul class="pts">
       <li>簇 1（蓝）：音符内站得稳的帧，挤在同一条音高线上 → 帧数多、散布小，中位数就是判定音</li>
       <li>簇 2（橙）：运弓音尾滑向下个音的帧 —— 它是过渡不是音，整簇丢弃</li>
       <li>反面教材：偷懒对全体帧取中位数，会卡在两簇之间的空档，判出一个录音里根本不存在的音</li>
-      <li>实战价值：两簇纠缠的音常被自动判「不一致」，而这个 flag 恰恰是人工拆分候选点 —— rec18 漏掉的 G2 就是顺着这条轨迹在 2.26 s 拆开的</li>
+      <li>实战价值：两簇纠缠的音常被自动判「不一致」，而这个 flag 恰恰是人工拆分候选点 —— 26s 案 漏掉的 G2 就是顺着这条轨迹在 2.26 s 拆开的</li>
     </ul>
     <div class="src">代码位置：<code>pipeline/verify.py</code></div>
   </section>
@@ -738,12 +738,12 @@
   <circle cx="296" cy="289" r="18" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
   <text x="296" y="289" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">70</text>
   <text x="340" y="260" dominant-baseline="central" font-size="12" font-weight="500" fill="#633806">69 vs 70：差 1 半音 → 判「近似」</text>
-  <text x="340" y="282" dominant-baseline="central" font-size="12" fill="#444441">rec18 真实案例：按弦略偏高，量化判定带 0.6–1 半音</text>
+  <text x="340" y="282" dominant-baseline="central" font-size="12" fill="#444441">26s 案 真实案例：按弦略偏高，量化判定带 0.6–1 半音</text>
   <text x="40" y="322" dominant-baseline="central" font-size="12" fill="#444441">为什么必须用整数：字符串比较会被 A♯/B♭ 写法骗（音同字不同）；浮点比较会被 465.9/466.2 误差骗；整数没有歧义</text>
 </svg></div></figure>
     <ul class="pts">
       <li>同一个音的三种出现方式 —— pyin 实测 466.2 Hz、模型拼的 A♯4、修正写法 B♭4 —— 折算成 MIDI 号后都是 70，整数一比就齐</li>
-      <li>rec18 真实案例：实测 A4（69）vs 目标 A♯4（70），整数差 1 → 落进 0.6–1 半音判定带 → 判「近似」而不是「不一致」，既不放过也不冤枉</li>
+      <li>26s 案 真实案例：实测 A4（69）vs 目标 A♯4（70），整数差 1 → 落进 0.6–1 半音判定带 → 判「近似」而不是「不一致」，既不放过也不冤枉</li>
       <li>字符串比较会被写法骗（A♯ ≠ B♭），浮点比较会被 466.2 / 465.9 的误差骗 —— 只有整数比较零歧义</li>
       <li>衔接：pyin 给出频率（浮点）→ 立刻折算成 MIDI 整数 → 后面所有比对（稳定段中位数、判定、分级）全在整数域进行</li>
     </ul>
@@ -780,18 +780,18 @@
   <rect x="96" y="80" width="24" height="46" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/>
   <text x="40" y="182" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" fill="#633806">A♯4 = B♭4：同一颗键、一个频率（466 Hz）、两个合法名字</text>
   <rect x="40" y="208" width="600" height="30" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
-  <text x="56" y="223" dominant-baseline="central" font-size="12" fill="#27500A">rec18 的 B♭2：Gm 调号自带降 B → 拼写 B♭，谱面干净无临时记号 ✔</text>
+  <text x="56" y="223" dominant-baseline="central" font-size="12" fill="#27500A">26s 案 的 B♭2：Gm 调号自带降 B → 拼写 B♭，谱面干净无临时记号 ✔</text>
   <rect x="40" y="244" width="600" height="30" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
-  <text x="56" y="259" dominant-baseline="central" font-size="12" fill="#27500A">rec18 的 F♯2：不在自然音阶，但它是导音（半音引入主音 G）→ 写 F♯ 不写 G♭ ✔</text>
+  <text x="56" y="259" dominant-baseline="central" font-size="12" fill="#27500A">26s 案 的 F♯2：不在自然音阶，但它是导音（半音引入主音 G）→ 写 F♯ 不写 G♭ ✔</text>
   <rect x="40" y="280" width="600" height="30" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
-  <text x="56" y="295" dominant-baseline="central" font-size="12" fill="#791F1F">反例：误拼成 A♭ → Gm 里没这个音，解析被还原成 A → 直接变成错音（rec18 早期真踩过）</text>
+  <text x="56" y="295" dominant-baseline="central" font-size="12" fill="#791F1F">反例：误拼成 A♭ → Gm 里没这个音，解析被还原成 A → 直接变成错音（26s 案 早期真踩过）</text>
   <text x="40" y="330" dominant-baseline="central" font-size="12" fill="#444441">规则：调号音阶内的音按调号拼写；音阶外的经过音按导音/就近半音拼写——同一颗音只有一个正确名字</text>
 </svg></div></figure>
     <ul class="pts">
       <li>A 和 B 之间的那颗黑键：一个频率（466 Hz）、两个合法名字（A♯4 / B♭4）。音高由键盘决定，名字由调号决定</li>
       <li>B♭2：Gm 调号本身就带降 B → 拼成 B♭，音符直接落在调号家族里，不用临时升降记号</li>
-      <li>F♯2：不在 Gm 自然音阶里，但它是导音 —— 半音引入主音 G（rec18 结尾 F♯2→G2 的正格终止就靠它）→ 必须写 F♯，不能写 G♭</li>
-      <li>拼错的代价不是难看，是变成另一个音：rec18 早期 B♭ 被误拼，解析器在 Gm 调号里找不到它，还原成了 A，验证直接标红</li>
+      <li>F♯2：不在 Gm 自然音阶里，但它是导音 —— 半音引入主音 G（26s 案 结尾 F♯2→G2 的正格终止就靠它）→ 必须写 F♯，不能写 G♭</li>
+      <li>拼错的代价不是难看，是变成另一个音：26s 案 早期 B♭ 被误拼，解析器在 Gm 调号里找不到它，还原成了 A，验证直接标红</li>
     </ul>
     <div class="src">代码位置：<code>pipeline/abc.py</code></div>
   </section>
@@ -814,7 +814,7 @@
 
   <!-- 标题 -->
   <text x="20" y="28" font-size="17" font-weight="700" fill="currentColor">整数格量化 + 不可表示时值拆 tie</text>
-  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/abc.py · rec18 实例（BPM 82，L:1/8）</text>
+  <text x="20" y="47" font-size="11" fill="currentColor" opacity="0.6">pipeline/abc.py · 26s 案 实例（BPM 82，L:1/8）</text>
 
   <!-- ① 实测时间 → 咬到网格 -->
   <rect x="16" y="60" width="648" height="150" rx="10" fill="currentColor" opacity="0.045"/>
@@ -912,11 +912,11 @@
 
   <!-- 底部结论 -->
   <text x="20" y="534" font-size="13" font-weight="700" fill="currentColor">实测秒 → 整数格 → 写不出的拆 tie：谱面干净，总长零误差。</text>
-  <text x="20" y="554" font-size="11" fill="currentColor" opacity="0.6">附带保险：量化逐音单调推进（后音不早于前音落格），防止两音挤进同一格造成时值溢出——rec18 修 BAR 碰撞时加的约束。</text>
+  <text x="20" y="554" font-size="11" fill="currentColor" opacity="0.6">附带保险：量化逐音单调推进（后音不早于前音落格），防止两音挤进同一格造成时值溢出——26s 案 修 BAR 碰撞时加的约束。</text>
 </svg></div></figure>
     <ul class="pts">
       <li>咬格：谱面不认秒。按 BPM 算出网格（BPM 82 时一格 = 八分音符 ≈ 0.366 s），每个音的起止四舍五入到最近格线：0.85 s = 2.32 格 → 2 格；0.31 s = 0.85 格 → 1 格</li>
-      <li>可表示集合：单个音符只能吃下 1、2、4、8 格（整值）或 3、6 格（附点）。5 格写不成一个音符 —— d5 不是合法记谱，rec18 里真出现过，排谱器当场拒绝</li>
+      <li>可表示集合：单个音符只能吃下 1、2、4、8 格（整值）或 3、6 格（附点）。5 格写不成一个音符 —— d5 不是合法记谱，26s 案 里真出现过，排谱器当场拒绝</li>
       <li>拆 tie：把 5 格拆成 4 格 + 1 格，中间用弧线连起来 —— 谱面上是两个写得出的音符，演奏上是同一个音不断开，总时值分毫不差</li>
       <li>附带保险：量化逐音单调推进，后一个音永远不早于前一个音落格，防止四舍五入把两个音挤进同一格、时值算出负数溢出</li>
     </ul>
@@ -1145,7 +1145,7 @@
     <text x="310" y="429">≥C4 ↗ 升</text><text x="550" y="429">≤G3 ↘ 降</text>
   </g>
 
-  <text x="32" y="448" font-size="11" fill="currentColor" opacity="0.75">中位音判定：个别溜高溜低的音劫持不了整小节的决定；rec18 全谱只切一次，无来回抖动。</text>
+  <text x="32" y="448" font-size="11" fill="currentColor" opacity="0.75">中位音判定：个别溜高溜低的音劫持不了整小节的决定；26s 案 全谱只切一次，无来回抖动。</text>
 
   <!-- 底部总结 -->
   <rect x="16" y="464" width="648" height="72" rx="10" fill="currentColor" opacity="0.045"/>
@@ -1158,7 +1158,7 @@
       <li>大提琴音域 C2–A5 跨 45 个半音，天然横跨两个谱号的舒适区。固定高音谱号记 G2，音符沉到五线底下 3 条加线起步；换低音谱号记同一个 G2，正好坐在五线最底行</li>
       <li>逐小节判定，不是逐音：每小节取中位音高（整小节排序取中间值），个别溜高溜低的音劫持不了整小节的决定</li>
       <li>滞回防抖：升降门槛刻意不对称 —— 升要 ≥ C4（60），降要 ≤ G3（55），中间 56–59 是「保持现状」的缓冲带。旋律在 C4 附近徘徊时谱号不会每小节翻一次面</li>
-      <li>rec18 的 PDF 正是这个形态：低音谱号起步、行内切一次高音谱号，全谱只切一次</li>
+      <li>26s 案 的 PDF 正是这个形态：低音谱号起步、行内切一次高音谱号，全谱只切一次</li>
     </ul>
     <div class="src">代码位置：<code>pipeline/abc.py</code></div>
   </section>

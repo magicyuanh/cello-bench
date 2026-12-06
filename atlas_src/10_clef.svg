@@ -85,7 +85,7 @@
     <text x="310" y="429">≥C4 ↗ 升</text><text x="550" y="429">≤G3 ↘ 降</text>
   </g>
 
-  <text x="32" y="448" font-size="11" fill="currentColor" opacity="0.75">中位音判定：个别溜高溜低的音劫持不了整小节的决定；rec18 全谱只切一次，无来回抖动。</text>
+  <text x="32" y="448" font-size="11" fill="currentColor" opacity="0.75">中位音判定：个别溜高溜低的音劫持不了整小节的决定；26s 案 全谱只切一次，无来回抖动。</text>
 
   <!-- 底部总结 -->
   <rect x="16" y="464" width="648" height="72" rx="10" fill="currentColor" opacity="0.045"/>

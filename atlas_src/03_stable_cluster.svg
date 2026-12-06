@@ -15,5 +15,5 @@
   <text x="352" y="220" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#791F1F">簇2：滑音尾巴 → 丢弃，不参与判定</text>
   <text x="40" y="256" dominant-baseline="central" font-size="12" fill="#444441">规则：按音高邻近度把帧分组 → 选「帧数最多、散布最小」的簇 → 簇内中位数 = 判定音</text>
   <text x="40" y="282" dominant-baseline="central" font-size="12" fill="#444441">没有聚类时：滑音帧一多，全体中位数会滑进两簇之间的空档——判定出一个录音里根本不存在的音</text>
-  <text x="40" y="308" dominant-baseline="central" font-size="12" fill="#444441">被丢弃簇和选中簇纠缠的音，常被判「不一致」——这正是人工拆分候选点，rec18 补 G2 就靠这条轨迹定位</text>
+  <text x="40" y="308" dominant-baseline="central" font-size="12" fill="#444441">被丢弃簇和选中簇纠缠的音，常被判「不一致」——这正是人工拆分候选点，26s 案 补 G2 就靠这条轨迹定位</text>
 </svg>
