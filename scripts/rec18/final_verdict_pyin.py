@@ -2,10 +2,12 @@
 """用 librosa pyin(全音域 C2-A5) 对 rec18 做最终八度裁决 + 独立重转写。
 对照: SheetSage2 判 D6(终音) / 老脚本 A4 封顶判 D4(终音) / 手搓自相关判 D5。
 """
+import os
+
 import numpy as np
 import librosa
 
-SRC = r"D:/github/OpenMontage/projects/cello-bamboo-master-local/rec18.wav"
+SRC = os.path.join(os.path.dirname(__file__), "..", "..", "samples", "dry_gm_82bpm_26s.wav")  # 仓库内样例
 y, sr = librosa.load(SRC, sr=22050, mono=True)
 
 # 1) 终音段(19.5s 起)精确 F0

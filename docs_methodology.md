@@ -39,14 +39,13 @@
 
 | 项 | 值 |
 |---|---|
-| 模型 | `D:\Models\SheetSage2`（232M adapter）+ 父模型 `D:\Models\MERT-v2-FullSong`（2.4G，加载时自动合并 LoRA + SHA-256 校验，**用 `base_model_path` 参数指向本地**，勿联网） |
-| 环境 | `D:\Models\SheetSage2\.venv`（Python 3.11.13 + torch 2.8.0+cu126，依赖按官方 requirements 锁版本） |
-| 调用 | `AutoModel.from_pretrained(r'D:\Models\SheetSage2', trust_remote_code=True, base_model_path=r'D:\Models\MERT-v2-FullSong', torch_dtype=torch.bfloat16, device_map={'': 'cuda:0'})` → `model.transcribe(音频, output_dir=...)` |
+| 模型 | [m-a-p/SheetSage2](https://huggingface.co/m-a-p/SheetSage2)（232M adapter）+ 父模型 [m-a-p/MERT-v2-FullSong](https://huggingface.co/m-a-p/MERT-v2-FullSong)（2.4G，加载时自动合并 LoRA + SHA-256 校验，**用 `base_model_path` 参数指向本地父模型目录**，勿联网） |
+| 环境 | 独立 GPU venv（Python 3.11 + torch 2.8.0+cu126，依赖按官方 requirements 锁版本；与验证环境分开，互不污染） |
+| 调用 | `AutoModel.from_pretrained(<SHEETSAGE_HOME>, trust_remote_code=True, base_model_path=<MERT_HOME>, torch_dtype=torch.bfloat16, device_map={'': 'cuda:0'})` → `model.transcribe(音频, output_dir=...)`（两个占位符即模型下载到的本地目录，对应环境变量 `CELLO_SHEETSAGE_HOME` / `CELLO_MERT_HOME`） |
 | 性能 | 26s 音频转录 1.8s，峰值显存 2.08G——与他线基本不冲突 |
 | 输入 | mp3/wav/m4a 直读（内部走 ffmpeg），长短均可；**mp4 先抽音轨**：`ffmpeg -i 视频.mp4 -vn -ac 1 -ar 44100 音频.wav` |
 | 输出 | `score.abc`（可导入 MuseScore）、`transcription.mid` + 旋律/和弦分轨 MIDI、`events.json`、`key/chord/beat/structure/melody_*.lab`（带时间戳区间） |
-| 测试脚本 | `D:\Models\SheetSage2\run_test.py` |
-| 下载 | hf-mirror.com 镜像（huggingface.co 直连不通）：`huggingface-cli download m-a-p/SheetSage2 --local-dir .` |
+| 下载 | 国内镜像 hf-mirror.com（huggingface.co 直连不通时）：`huggingface-cli download m-a-p/SheetSage2 --local-dir .` |
 
 **能力边界**：输出主旋律谱（lead sheet）——旋律/和弦/节拍/调性/曲式，不是逐乐器分谱。单模型在 8 个基准集上超一代及多个任务专用 SOTA，卖点是"连贯性"。许可证 CC-BY-NC-4.0（**非商用**）。
 
@@ -61,19 +60,19 @@
 
 - 数据源：`melody_instrumental.lab`（每行：起始秒 / 结束秒 / MIDI 音高号）
 - 转换：`音名 = pitch % 12 → C/D/Eb/...`，八度 = `pitch // 12 - 1`；时值按 BPM 折算拍数
-- 脚本：`D:\Models\SheetSage2\output_rec18\notes_to_letters.py`（任意转录结果可复用）
+- 脚本：本仓库 [`scripts/rec18/notes_to_letters.py`](scripts/rec18/notes_to_letters.py)（任意转录结果可复用）
 - 记谱约定：`'` 表高八度，`—` 表延长拍，`|` 为小节线
 
 ### ③ pyin 逐音验证（灵魂步骤，跳过必出错）
 
-| 工具（`output_rec18\`） | 用途 |
+| 工具（本仓库 [`scripts/rec18/`](scripts/rec18/)） | 用途 |
 |---|---|
 | `verify_all_notes.py` | **逐音符区间**取 pyin 中位基频，与字母谱一一对表（终检标准动作，仅限独奏干录） |
 | `final_verdict_pyin.py` | 整曲取证：调性 / 最高音 / 落音 / 音域 |
 | `check_f0.py` | 单音自相关 F0 + FFT 频谱铁证（基频 vs 谐波判定） |
-| **`output_video1\vibrato_fingerprint.py`** | **颤音指纹判别（复调音频专用）**：瞬时频率 FM 分析区分"演奏旋律"与"伴奏/谐波" |
+| **[`scripts/video1/vibrato_fingerprint.py`](scripts/video1/vibrato_fingerprint.py)** | **颤音指纹判别（复调音频专用）**：瞬时频率 FM 分析区分"演奏旋律"与"伴奏/谐波" |
 
-**环境**：`C:\Users\Administrator\.workbuddy\binaries\python\envs\default\Scripts\python.exe`（librosa 1.0.0；备用 `D:\Models\index-tts\.venv` librosa 0.10.2，SheetSage2 venv 无 librosa 勿动；用法速查《librosa速查手册_2026-10-31.md》）。**pyin 必须 `fmin=C2, fmax=A5` 全音域**——fmax 封顶会产生整八度伪影（见第四节教训 2）。**librosa 直读 m4a 会失败，先 `ffmpeg -i 输入.m4a -ar 22050 -ac 1 输出.wav` 转 wav 再分析**。
+**环境**：任意装好 `pip install -r requirements.txt` 的 Python ≥3.10。**pyin 必须 `fmin=C2, fmax=A5` 全音域**——fmax 封顶会产生整八度伪影（见第四节教训 2）。**librosa 直读 m4a 会失败，先 `ffmpeg -i 输入.m4a -ar 22050 -ac 1 输出.wav` 转 wav 再分析**。
 
 **验证时用 MIDI 号比较，不要用音名字符串**：`librosa.hz_to_note()` 可能返回 `A♯4` 而目标写 `Bb4`，等音异名字符串比较会误报。用 `round(librosa.hz_to_midi(f)) == round(librosa.note_to_midi(name))`。
 

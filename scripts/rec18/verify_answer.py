@@ -1,7 +1,7 @@
 """验收 MiniMax 生成的答句：逐帧 pyin 检测音高，切分成音符并与目标音列对比"""
 import numpy as np, librosa, sys
 
-WAV = r"D:\Models\SheetSage2\output_rec18\answer_minimax_seed123.wav"
+WAV = sys.argv[1] if len(sys.argv) > 1 else 'answer_minimax_seed123.wav'  # 输入路径由命令行给出
 TARGET = ["D5", "C5", "Bb4", "A4", "G4", "F#4", "G4"]
 
 y, sr = librosa.load(WAV, sr=22050, mono=True)

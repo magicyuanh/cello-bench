@@ -1,8 +1,8 @@
-# 逐音验证 output_video1 转录结果（铁律：全音域 pyin + 能量对照 + MIDI 号比较）
+# 逐音验证 video1 成品转录结果（铁律：全音域 pyin + 能量对照 + MIDI 号比较）
 import numpy as np, librosa
 
-WAV = r"D:\Models\SheetSage2\output_video1\audio.wav"
-LAB = r"D:\Models\SheetSage2\output_video1\melody_instrumental.lab"
+WAV = sys.argv[1] if len(sys.argv) > 1 else 'audio.wav'  # 输入路径由命令行给出
+LAB = sys.argv[2] if len(sys.argv) > 2 else 'melody_instrumental.lab'  # 输入路径由命令行给出
 
 y, sr = librosa.load(WAV, sr=22050, mono=True)
 hop = 128

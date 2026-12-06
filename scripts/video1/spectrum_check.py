@@ -1,7 +1,7 @@
 # FFT 频谱铁证：争议音段同时检查"模型音高"与"pyin实测音高"的能量归属
 import numpy as np, librosa
 
-WAV = r"D:\Models\SheetSage2\output_video1\audio.wav"
+WAV = sys.argv[1] if len(sys.argv) > 1 else 'audio.wav'  # 输入路径由命令行给出
 y, sr = librosa.load(WAV, sr=22050, mono=True)
 
 names = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]

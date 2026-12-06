@@ -1,7 +1,7 @@
 """rec15 验证: 全曲逐帧 pyin 轨迹 + 逐音区间对表"""
 import numpy as np, librosa
 
-WAV = r"D:\Models\SheetSage2\output_rec15\rec15.wav"
+WAV = sys.argv[1] if len(sys.argv) > 1 else 'rec15.wav'  # 输入路径由命令行给出
 y, sr = librosa.load(WAV, sr=22050, mono=True)
 hop = 128
 f0, voiced, vprob = librosa.pyin(

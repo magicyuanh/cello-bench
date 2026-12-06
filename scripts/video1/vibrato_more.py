@@ -22,7 +22,7 @@ def vibrato_profile(seg, f0, sr, bw=12.0):
     vhz = fr[m][np.argmax(spec[m])] if m.sum() else 0
     return med, depth, vhz
 
-y, sr = librosa.load(r"D:\Models\SheetSage2\output_video1\audio.wav", sr=22050, mono=True)
+y, sr = librosa.load(sys.argv[1] if len(sys.argv) > 1 else "audio.wav", sr=22050, mono=True)
 CASES = [
     ("音2 1.53-3.31 模型C#5", 1.70, 3.20, [("C#5(模型)", 554.4), ("C#4(低八度)", 277.2), ("E4(段内最强)", 329.6)]),
     ("音13 20.19-21.83 模型A4", 20.35, 21.70, [("A4(模型)", 440.0), ("A3(低八度)", 220.0)]),

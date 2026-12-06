@@ -4,7 +4,7 @@
 import numpy as np, librosa
 from scipy.signal import butter, filtfilt
 
-WAV = r"D:\Models\SheetSage2\output_video1\audio.wav"
+WAV = sys.argv[1] if len(sys.argv) > 1 else 'audio.wav'  # 输入路径由命令行给出
 y, sr = librosa.load(WAV, sr=22050, mono=True)
 
 def vibrato_profile(seg, f0, sr, bw=12.0):

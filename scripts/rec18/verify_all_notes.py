@@ -2,11 +2,13 @@
 """逐音符终检: 按 SheetSage2 切分的 27 个音符区间, 用全音域 pyin 逐段测 F0,
 与"修正版字母谱"(模型整体降一八度) 一一对表, 输出每个音的判定。
 """
+import os
+
 import numpy as np
 import librosa
 
-SRC = r"D:/github/OpenMontage/projects/cello-bamboo-master-local/rec18.wav"
-LAB = r"D:/Models/SheetSage2/output_rec18/melody_instrumental.lab"
+SRC = os.path.join(os.path.dirname(__file__), "..", "..", "samples", "dry_gm_82bpm_26s.wav")  # 仓库内样例
+LAB = os.path.join(os.path.dirname(__file__), "..", "..", "samples", "dry_gm_82bpm_26s.lab")  # 仓库内终稿标注
 
 y, sr = librosa.load(SRC, sr=22050, mono=True)
 print("全曲 pyin (C2-A5, hop=256, frame=2048) ...", flush=True)
